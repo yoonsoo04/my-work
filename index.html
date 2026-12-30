@@ -788,8 +788,23 @@
         readerEl.append(subjectEl, metaEl, bodyEl);
       }
 
+      // 기본 발송 시 붙는 기밀유지/오수신 고지 문구 제거
+      function stripBoilerplateDisclaimer(text) {
+        if (!text) return '';
+        const disclaimerPatterns = [
+          /위\s*전자우편에\s*포함된\s*정보는[\s\S]*?(?:감사합니다\.?|바랍니다\.?)/g,
+          /본\s*(?:전자우편|이메일|메일)(?:에\s*포함된\s*정보)?는[\s\S]*?(?:감사합니다\.?|바랍니다\.?)/g,
+          /this\s+e-?mail\s+(?:and\s+any\s+attachments?\s+)?(?:may\s+contain|is\s+intended)[\s\S]*?(?:thank\s+you\.?|delete\s+it\.?)/gi,
+        ];
+        let result = text;
+        for (const re of disclaimerPatterns) {
+          result = result.replace(re, ' ');
+        }
+        return result.replace(/\s+/g, ' ').trim();
+      }
+
       function summarizeBodyLocally(bodyText, subject = '') {
-        const cleaned = (bodyText || '')
+        const cleaned = stripBoilerplateDisclaimer(bodyText || '')
           .replace(/https?:\/\/\S+/g, ' ')
           .replace(/[-_=*]{3,}/g, ' ')
           .replace(/\r?\n+/g, ' ')
@@ -846,11 +861,13 @@
 
       async function summarizeWithGeminiIfAvailable(subject, from, bodyText) {
         const apiKey = (localStorage.getItem(STORAGE_KEYS.geminiApiKey) || '').trim();
-        if (!apiKey) return summarizeBodyLocally(bodyText, subject);
+        const sanitizedBody = stripBoilerplateDisclaimer(bodyText || '');
+        if (!apiKey) return summarizeBodyLocally(sanitizedBody, subject);
 
-        const clippedBody = (bodyText || '').slice(0, 4500);
+        const clippedBody = sanitizedBody.slice(0, 4500);
         const prompt = [
           '당신은 비즈니스 커뮤니케이션 전문가입니다. 아래 메일 본문을 읽고 한국어로 구조화해 요약하세요.',
+          '기밀유지/오수신 안내 등 기본 고지 문구는 무시하고 요약하세요.',
           '반드시 아래 3줄 형식을 지키세요(불필요한 서론/마크다운 코드블록 금지):',
           '• 주요 내용: (핵심 2~3문장)',
           '• 기한/일정: (마감일, 제출기한, 회의/방문 일시, 시간대. 없으면 "명시된 기한·날짜 없음")',
@@ -869,12 +886,12 @@
               contents: [{ parts: [{ text: prompt }] }],
             }),
           });
-          if (!res.ok) return summarizeBodyLocally(bodyText, subject);
+          if (!res.ok) return summarizeBodyLocally(sanitizedBody, subject);
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-          return text || summarizeBodyLocally(bodyText, subject);
+          return text || summarizeBodyLocally(sanitizedBody, subject);
         } catch (err) {
-          return summarizeBodyLocally(bodyText, subject);
+          return summarizeBodyLocally(sanitizedBody, subject);
         }
       }
 
