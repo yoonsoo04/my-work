@@ -72,7 +72,9 @@
           </div>
 
           <form id="event-form" class="space-y-2.5">
-            <input id="event-title" type="text" required placeholder="일정 제목을 입력하세요" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex gap-1.5">
+              <input id="event-title" type="text" required placeholder="일정 제목을 입력하세요" class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
             <div class="flex gap-2">
               <input id="event-time" type="time" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
               <button type="submit" class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 px-3 cursor-pointer">일정 추가</button>
@@ -123,6 +125,14 @@
 
     <!-- 3. Mail 탭 (Gmail 스타일: 좌측 라벨 + 우측 메일 목록/본문) -->
     <section id="tab-mail" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="inline-flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl" role="tablist" aria-label="Mail 하위 탭">
+          <button type="button" data-mail-subtab="gmail" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Gmail</button>
+          <button type="button" data-mail-subtab="summary" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Mail 요약</button>
+        </div>
+      </div>
+
+      <div id="mail-subpanel-gmail" class="mail-subpanel space-y-4">
       <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-wrap items-center gap-2.5">
         <input
           id="gmail-client-id"
@@ -190,6 +200,32 @@
           </div>
         </div>
       </div>
+      </div>
+
+      <div id="mail-subpanel-summary" class="mail-subpanel hidden space-y-4">
+        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-wrap items-center gap-2.5">
+          <label for="mail-summary-date" class="text-xs font-semibold text-slate-600 dark:text-zinc-300">날짜 선택</label>
+          <input
+            id="mail-summary-date"
+            type="date"
+            class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <button
+            id="mail-summary-load-btn"
+            type="button"
+            class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+          >
+            불러오기
+          </button>
+          <span id="mail-summary-status" class="text-xs text-slate-500 dark:text-zinc-400"></span>
+        </div>
+
+        <div id="mail-summary-list" class="space-y-3">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
+            날짜를 선택한 뒤 불러오기를 누르면 해당 일자의 메일을 요약합니다.
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -215,6 +251,7 @@
 
       let state = {
         activeTab: localStorage.getItem('dash_active_tab_v1') || 'calendar',
+        mailSubTab: localStorage.getItem('dash_mail_subtab_v1') || 'gmail',
         viewYear: today.getFullYear(),
         viewMonth: today.getMonth(),
         selectedDate: todayStr,
@@ -239,6 +276,9 @@
           selectedMessageId: null,
           searchQuery: '',
           loading: false,
+          summaryDate: todayStr,
+          summaryItems: [],
+          summaryLoading: false,
         },
       };
 
@@ -295,6 +335,22 @@
         });
       }
 
+      function setMailSubTab(subtab) {
+        state.mailSubTab = subtab === 'summary' ? 'summary' : 'gmail';
+        localStorage.setItem('dash_mail_subtab_v1', state.mailSubTab);
+
+        document.querySelectorAll('.mail-subtab-btn').forEach((btn) => {
+          const active = btn.dataset.mailSubtab === state.mailSubTab;
+          btn.className = active
+            ? 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
+            : 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+        });
+
+        document.querySelectorAll('.mail-subpanel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `mail-subpanel-${state.mailSubTab}`);
+        });
+      }
+
       function renderCalendar() {
         const titleEl = document.getElementById('calendar-title');
         const gridEl = document.getElementById('calendar-grid');
@@ -304,89 +360,100 @@
         gridEl.innerHTML = '';
 
         const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
-        const lastDate = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
 
         for (let i = 0; i < firstDay; i++) {
-          const spacer = document.createElement('div');
-          spacer.className = 'h-16 rounded-xl bg-slate-50/60 dark:bg-zinc-800/30';
-          gridEl.appendChild(spacer);
+          const pad = document.createElement('div');
+          pad.className = 'h-16 rounded-xl bg-slate-50/50 dark:bg-zinc-900/30';
+          gridEl.appendChild(pad);
         }
 
-        for (let d = 1; d <= lastDate; d++) {
-          const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-          const count = state.events.filter((e) => e.date === dateStr).length;
-          const isSelected = state.selectedDate === dateStr;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const isSelected = dateStr === state.selectedDate;
           const isToday = dateStr === todayStr;
+          const dayEvents = state.events.filter((ev) => ev.date === dateStr);
 
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = [
-            'h-16 rounded-xl p-1.5 flex flex-col items-start justify-between border text-left transition cursor-pointer',
+            'h-16 rounded-xl p-1.5 text-left flex flex-col justify-between border transition cursor-pointer',
             isSelected
-              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50'
-              : 'border-slate-100 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700',
+              ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/50'
+              : 'border-slate-100 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
           ].join(' ');
 
-          const daySpan = document.createElement('span');
-          daySpan.textContent = String(d);
-          daySpan.className = isToday
-            ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold'
-            : 'text-xs font-semibold';
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between text-xs';
 
-          btn.appendChild(daySpan);
+          const num = document.createElement('span');
+          num.textContent = String(day);
+          num.className = isToday
+            ? 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[11px]'
+            : 'font-semibold';
 
-          if (count > 0) {
-            const badge = document.createElement('span');
-            badge.textContent = `일정 ${count}`;
-            badge.className = 'text-[10px] font-medium text-indigo-600 dark:text-indigo-400';
-            btn.appendChild(badge);
+          top.appendChild(num);
+
+          if (dayEvents.length > 0) {
+            const dot = document.createElement('span');
+            dot.className = 'text-[10px] font-semibold text-indigo-600 dark:text-indigo-400';
+            dot.textContent = `${dayEvents.length}건`;
+            top.appendChild(dot);
           }
 
+          const preview = document.createElement('p');
+          preview.className = 'text-[10px] text-slate-500 dark:text-zinc-400 truncate';
+          preview.textContent = dayEvents[0]?.title || '';
+
+          btn.append(top, preview);
           btn.addEventListener('click', () => {
             state.selectedDate = dateStr;
             renderCalendar();
             renderEvents();
           });
-
           gridEl.appendChild(btn);
         }
       }
 
       function renderEvents() {
-        const titleEl = document.getElementById('selected-date-title');
+        const dateTitleEl = document.getElementById('selected-date-title');
         const listEl = document.getElementById('event-list');
-        if (!titleEl || !listEl) return;
+        if (!dateTitleEl || !listEl) return;
 
-        titleEl.textContent = state.selectedDate;
-        const dayEvents = state.events
-          .filter((e) => e.date === state.selectedDate)
+        dateTitleEl.textContent = state.selectedDate;
+        listEl.innerHTML = '';
+
+        const items = state.events
+          .filter((ev) => ev.date === state.selectedDate)
           .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
-        listEl.innerHTML = '';
-        if (dayEvents.length === 0) {
+        if (items.length === 0) {
           const empty = document.createElement('li');
-          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-4 text-center';
+          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-6 text-center';
           empty.textContent = '등록된 일정이 없습니다.';
           listEl.appendChild(empty);
           return;
         }
 
-        dayEvents.forEach((ev) => {
+        items.forEach((ev) => {
           const li = document.createElement('li');
           li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 px-3 py-2';
 
-          const left = document.createElement('div');
-          left.className = 'min-w-0';
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+
+          const title = document.createElement('p');
+          title.className = 'text-sm font-medium truncate';
+          title.textContent = ev.title;
+
+          info.appendChild(title);
+
           if (ev.time) {
-            const timeEl = document.createElement('span');
-            timeEl.className = 'text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mr-1.5';
-            timeEl.textContent = ev.time;
-            left.appendChild(timeEl);
+            const time = document.createElement('p');
+            time.className = 'text-[11px] text-slate-500 dark:text-zinc-400';
+            time.textContent = ev.time;
+            info.appendChild(time);
           }
-          const titleSpan = document.createElement('span');
-          titleSpan.className = 'text-sm font-medium break-words';
-          titleSpan.textContent = ev.title;
-          left.appendChild(titleSpan);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -399,7 +466,7 @@
             renderEvents();
           });
 
-          li.append(left, delBtn);
+          li.append(info, delBtn);
           listEl.appendChild(li);
         });
       }
@@ -792,11 +859,128 @@
         reader.append(h3, meta, body);
       }
 
+      function summarizeBodyLocally(bodyText) {
+        const cleaned = (bodyText || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return '요약할 본문 내용이 없습니다.';
+        const sentences = cleaned.split(/(?<=[.!?。])\s+/).filter(Boolean);
+        return sentences.slice(0, 2).join(' ').slice(0, 240);
+      }
+
+      function buildGmailDateQuery(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const start = new Date(y, m - 1, d);
+        const next = new Date(y, m - 1, d + 1);
+        const fmt = (dt) => `${dt.getFullYear()}/${dt.getMonth() + 1}/${dt.getDate()}`;
+        return `after:${fmt(start)} before:${fmt(next)}`;
+      }
+
+      function matchesSelectedDate(dateHeader, targetDateStr) {
+        if (!dateHeader) return true;
+        const parsed = new Date(dateHeader);
+        if (Number.isNaN(parsed.getTime())) return true;
+        return toDateStr(parsed) === targetDateStr;
+      }
+
+      async function loadGmailSummariesByDate(dateStr) {
+        const targetDate = dateStr || todayStr;
+        state.gmail.summaryDate = targetDate;
+        state.gmail.summaryLoading = true;
+        renderMailSummaries();
+
+        try {
+          const clientId = (document.getElementById('gmail-client-id')?.value || state.gmail.clientId || '').trim();
+          if (!clientId) {
+            showToast('먼저 Gmail 탭에서 OAuth Client ID를 입력해 주세요.');
+            return;
+          }
+          state.gmail.clientId = clientId;
+          localStorage.setItem(STORAGE_KEYS.gmailClientId, clientId);
+
+          if (!state.gmail.accessToken) {
+            await requestGmailToken(clientId);
+            const statusEl = document.getElementById('gmail-account-status');
+            if (statusEl) statusEl.textContent = '연결됨';
+          }
+
+          const q = encodeURIComponent(buildGmailDateQuery(targetDate));
+          const listData = await gmailFetchJson(`messages?maxResults=20&q=${q}`);
+          const refs = Array.isArray(listData.messages) ? listData.messages : [];
+
+          const items = await Promise.all(
+            refs.map(async (ref) => {
+              const msg = await gmailFetchJson(`messages/${ref.id}?format=full`);
+              const headers = msg.payload?.headers || [];
+              const dateHeader = getHeader(headers, 'Date') || targetDate;
+              const body = extractBodyText(msg.payload) || msg.snippet || '';
+              return {
+                id: msg.id,
+                subject: getHeader(headers, 'Subject') || '(제목 없음)',
+                from: getHeader(headers, 'From') || '(발신자 없음)',
+                date: dateHeader,
+                summary: summarizeBodyLocally(body),
+              };
+            })
+          );
+
+          state.gmail.summaryItems = items.filter((item) => matchesSelectedDate(item.date, targetDate));
+        } catch (err) {
+          showToast(err.message || '해당 일자 메일을 불러오지 못했습니다.');
+        } finally {
+          state.gmail.summaryLoading = false;
+          renderMailSummaries();
+        }
+      }
+
+      function renderMailSummaries() {
+        const listEl = document.getElementById('mail-summary-list');
+        const statusEl = document.getElementById('mail-summary-status');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        if (state.gmail.summaryLoading) {
+          if (statusEl) statusEl.textContent = '불러오는 중...';
+          listEl.innerHTML = '<div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center text-xs text-slate-400 dark:text-zinc-500">해당 일자 메일을 불러오고 요약하는 중입니다...</div>';
+          return;
+        }
+
+        const items = state.gmail.summaryItems || [];
+        if (statusEl) statusEl.textContent = items.length ? `${state.gmail.summaryDate} · ${items.length}건` : state.gmail.summaryDate;
+
+        if (items.length === 0) {
+          listEl.innerHTML = '<div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center text-xs text-slate-400 dark:text-zinc-500">선택한 날짜에 해당하는 메일이 없습니다.</div>';
+          return;
+        }
+
+        items.forEach((item) => {
+          const card = document.createElement('article');
+          card.className = 'rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm space-y-1.5';
+
+          const title = document.createElement('h3');
+          title.className = 'text-sm font-bold';
+          title.textContent = item.subject;
+
+          const meta = document.createElement('p');
+          meta.className = 'text-xs text-slate-500 dark:text-zinc-400';
+          meta.textContent = `${item.from} · ${item.date}`;
+
+          const summary = document.createElement('p');
+          summary.className = 'text-xs leading-relaxed text-slate-700 dark:text-zinc-200 pt-1 whitespace-pre-line';
+          summary.textContent = item.summary;
+
+          card.append(title, meta, summary);
+          listEl.appendChild(card);
+        });
+      }
+
       // 이벤트 바인딩
       document.getElementById('today-label').textContent = `오늘: ${todayStr}`;
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('.mail-subtab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setMailSubTab(btn.dataset.mailSubtab));
       });
 
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
@@ -922,13 +1106,28 @@
         renderGmailMessages();
       });
 
+      const summaryDateInput = document.getElementById('mail-summary-date');
+      if (summaryDateInput) {
+        summaryDateInput.value = state.gmail.summaryDate;
+        summaryDateInput.addEventListener('change', (e) => {
+          state.gmail.summaryDate = e.target.value || todayStr;
+        });
+      }
+
+      document.getElementById('mail-summary-load-btn')?.addEventListener('click', () => {
+        const picked = document.getElementById('mail-summary-date')?.value || state.gmail.summaryDate || todayStr;
+        loadGmailSummariesByDate(picked);
+      });
+
       // 초기 렌더
       applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
       setActiveTab(state.activeTab);
+      setMailSubTab(state.mailSubTab);
       renderCalendar();
       renderEvents();
       renderRoutines();
       renderTodos();
+      renderMailSummaries();
     })();
   </script>
 </body>
