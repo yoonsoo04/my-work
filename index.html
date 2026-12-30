@@ -238,6 +238,7 @@
         todos: 'dash_todos_v1',
         routines: 'dash_routines_v1',
         gmailClientId: 'dash_gmail_client_id_v1',
+        geminiApiKey: 'dash_gemini_api_key_v1',
       };
 
       const today = new Date();
@@ -383,81 +384,61 @@
               : 'border-slate-100 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
           ].join(' ');
 
-          const top = document.createElement('div');
-          top.className = 'flex items-center justify-between text-xs';
+          const dayNum = document.createElement('span');
+          dayNum.className = isToday
+            ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold'
+            : 'text-xs font-semibold';
+          dayNum.textContent = String(day);
 
-          const num = document.createElement('span');
-          num.textContent = String(day);
-          num.className = isToday
-            ? 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-indigo-600 text-white font-bold text-[11px]'
-            : 'font-semibold';
-
-          top.appendChild(num);
+          btn.appendChild(dayNum);
 
           if (dayEvents.length > 0) {
             const dot = document.createElement('span');
-            dot.className = 'text-[10px] font-semibold text-indigo-600 dark:text-indigo-400';
-            dot.textContent = `${dayEvents.length}건`;
-            top.appendChild(dot);
+            dot.className = 'text-[10px] font-medium text-indigo-600 dark:text-indigo-400 truncate';
+            dot.textContent = `${dayEvents.length}개 일정`;
+            btn.appendChild(dot);
           }
 
-          const preview = document.createElement('p');
-          preview.className = 'text-[10px] text-slate-500 dark:text-zinc-400 truncate';
-          preview.textContent = dayEvents[0]?.title || '';
-
-          btn.append(top, preview);
           btn.addEventListener('click', () => {
             state.selectedDate = dateStr;
             renderCalendar();
             renderEvents();
           });
+
           gridEl.appendChild(btn);
         }
       }
 
       function renderEvents() {
-        const dateTitleEl = document.getElementById('selected-date-title');
+        const titleEl = document.getElementById('selected-date-title');
         const listEl = document.getElementById('event-list');
-        if (!dateTitleEl || !listEl) return;
+        if (titleEl) titleEl.textContent = state.selectedDate;
+        if (!listEl) return;
 
-        dateTitleEl.textContent = state.selectedDate;
         listEl.innerHTML = '';
-
-        const items = state.events
-          .filter((ev) => ev.date === state.selectedDate)
-          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-
-        if (items.length === 0) {
-          const empty = document.createElement('li');
-          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-6 text-center';
-          empty.textContent = '등록된 일정이 없습니다.';
-          listEl.appendChild(empty);
+        const dayEvents = state.events.filter((ev) => ev.date === state.selectedDate);
+        if (dayEvents.length === 0) {
+          listEl.innerHTML = '<li class="text-xs text-slate-400 dark:text-zinc-500 py-4 text-center">등록된 일정이 없습니다.</li>';
           return;
         }
 
-        items.forEach((ev) => {
+        dayEvents.forEach((ev) => {
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 px-3 py-2';
+          li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-2 text-xs';
 
-          const info = document.createElement('div');
-          info.className = 'min-w-0';
-
-          const title = document.createElement('p');
-          title.className = 'text-sm font-medium truncate';
-          title.textContent = ev.title;
-
-          info.appendChild(title);
-
-          if (ev.time) {
-            const time = document.createElement('p');
-            time.className = 'text-[11px] text-slate-500 dark:text-zinc-400';
-            time.textContent = ev.time;
-            info.appendChild(time);
-          }
+          const textWrap = document.createElement('div');
+          textWrap.className = 'min-w-0';
+          const timeSpan = document.createElement('span');
+          timeSpan.className = 'font-semibold text-indigo-600 dark:text-indigo-400 mr-1.5';
+          timeSpan.textContent = ev.time || '종일';
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'font-medium break-words';
+          titleSpan.textContent = ev.title;
+          textWrap.append(timeSpan, titleSpan);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer shrink-0';
+          delBtn.className = 'text-slate-400 hover:text-rose-500 font-semibold shrink-0 cursor-pointer';
           delBtn.textContent = '삭제';
           delBtn.addEventListener('click', () => {
             state.events = state.events.filter((item) => item.id !== ev.id);
@@ -466,29 +447,25 @@
             renderEvents();
           });
 
-          li.append(info, delBtn);
+          li.append(textWrap, delBtn);
           listEl.appendChild(li);
         });
       }
 
       function renderRoutines() {
-        const container = document.getElementById('routine-todo-list');
-        if (!container) return;
-        container.innerHTML = '';
+        const listEl = document.getElementById('routine-todo-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
 
-        state.routines.forEach((text, idx) => {
+        state.routines.forEach((routineText, idx) => {
           const row = document.createElement('div');
-          row.className = 'flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 px-3 py-2';
-
-          const bullet = document.createElement('span');
-          bullet.className = 'text-indigo-600 dark:text-indigo-400 font-bold text-sm select-none';
-          bullet.textContent = '•';
+          row.className = 'flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-3 py-2';
 
           const input = document.createElement('input');
           input.type = 'text';
-          input.value = text;
+          input.value = routineText;
           input.placeholder = '기본업무 입력';
-          input.className = 'flex-1 bg-transparent text-sm outline-none';
+          input.className = 'flex-1 bg-transparent text-xs font-medium outline-none';
           input.addEventListener('input', (e) => {
             state.routines[idx] = e.target.value;
             saveJson(STORAGE_KEYS.routines, state.routines);
@@ -496,7 +473,7 @@
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer';
+          delBtn.className = 'text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer';
           delBtn.textContent = '삭제';
           delBtn.addEventListener('click', () => {
             state.routines.splice(idx, 1);
@@ -504,8 +481,8 @@
             renderRoutines();
           });
 
-          row.append(bullet, input, delBtn);
-          container.appendChild(row);
+          row.append(input, delBtn);
+          listEl.appendChild(row);
         });
       }
 
@@ -519,128 +496,65 @@
 
         listEl.innerHTML = '';
         if (state.todos.length === 0) {
-          const empty = document.createElement('li');
-          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-4 text-center';
-          empty.textContent = '할 일이 없습니다.';
-          listEl.appendChild(empty);
+          listEl.innerHTML = '<li class="text-xs text-slate-400 dark:text-zinc-500 py-4 text-center">할 일이 없습니다.</li>';
           return;
         }
 
         state.todos.forEach((todo) => {
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 px-3.5 py-2.5';
+          li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-2 text-xs';
 
-          const label = document.createElement('label');
-          label.className = 'flex items-center gap-2.5 flex-1 cursor-pointer min-w-0';
+          const left = document.createElement('label');
+          left.className = 'flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer';
 
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.checked = todo.done;
-          checkbox.className = 'rounded accent-indigo-600 cursor-pointer';
-          checkbox.addEventListener('change', () => {
-            todo.done = checkbox.checked;
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = Boolean(todo.done);
+          cb.className = 'rounded border-slate-300 text-indigo-600 focus:ring-indigo-500';
+          cb.addEventListener('change', () => {
+            todo.done = cb.checked;
             saveJson(STORAGE_KEYS.todos, state.todos);
             renderTodos();
           });
 
           const span = document.createElement('span');
+          span.className = todo.done ? 'line-through text-slate-400 dark:text-zinc-500 break-words' : 'break-words';
           span.textContent = todo.text;
-          span.className = todo.done
-            ? 'text-sm line-through text-slate-400 dark:text-zinc-500 break-words'
-            : 'text-sm break-words';
 
-          label.append(checkbox, span);
+          left.append(cb, span);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer shrink-0';
+          delBtn.className = 'text-slate-400 hover:text-rose-500 font-semibold shrink-0 cursor-pointer';
           delBtn.textContent = '삭제';
           delBtn.addEventListener('click', () => {
-            state.todos = state.todos.filter((t) => t.id !== todo.id);
+            state.todos = state.todos.filter((item) => item.id !== todo.id);
             saveJson(STORAGE_KEYS.todos, state.todos);
             renderTodos();
           });
 
-          li.append(label, delBtn);
+          li.append(left, delBtn);
           listEl.appendChild(li);
         });
       }
 
-      // Gmail API 헬퍼 및 렌더링
-      const SYSTEM_LABEL_NAMES = {
-        INBOX: '받은편지함',
-        STARRED: '별표편지함',
-        SENT: '보낸편지함',
-        DRAFT: '임시보관함',
-        TRASH: '휴지통',
-        SPAM: '스팸함',
-        IMPORTANT: '중요',
-        CATEGORY_PERSONAL: '개인',
-        CATEGORY_SOCIAL: '소셜',
-        CATEGORY_PROMOTIONS: '프로모션',
-        CATEGORY_UPDATES: '업데이트',
-        CATEGORY_FORUMS: '포럼',
-      };
-
-      function formatLabelName(label) {
-        return SYSTEM_LABEL_NAMES[label.id] || label.name || label.id;
-      }
-
-      function decodeBase64Url(data) {
-        if (!data) return '';
-        try {
-          const normalized = data.replace(/-/g, '+').replace(/_/g, '/');
-          const binary = atob(normalized);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          return new TextDecoder('utf-8').decode(bytes);
-        } catch (err) {
-          return '';
-        }
-      }
-
-      function extractBodyText(payload) {
-        if (!payload) return '';
-        if (payload.body && payload.body.data) {
-          const raw = decodeBase64Url(payload.body.data);
-          if ((payload.mimeType || '').includes('html')) {
-            const doc = new DOMParser().parseFromString(raw, 'text/html');
-            return (doc.body.textContent || '').trim();
-          }
-          return raw.trim();
-        }
-        if (Array.isArray(payload.parts)) {
-          const plainPart = payload.parts.find((p) => p.mimeType === 'text/plain');
-          if (plainPart) return extractBodyText(plainPart);
-          for (const part of payload.parts) {
-            const extracted = extractBodyText(part);
-            if (extracted) return extracted;
-          }
-        }
-        return '';
-      }
-
-      function getHeader(headers, name) {
-        const found = (headers || []).find((h) => (h.name || '').toLowerCase() === name.toLowerCase());
-        return found ? found.value : '';
-      }
-
       function requestGmailToken(clientId) {
         return new Promise((resolve, reject) => {
-          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-            reject(new Error('Google 로그인 스크립트가 아직 로드되지 않았습니다.'));
+          const gis = window.google?.accounts?.oauth2;
+          if (!gis) {
+            reject(new Error('Google 로그인 스크립트가 아직 로드되지 않았습니다. 잠시 후 다시 시도해 주세요.'));
             return;
           }
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          const tokenClient = gis.initTokenClient({
             client_id: clientId,
             scope: 'https://www.googleapis.com/auth/gmail.readonly',
             callback: (resp) => {
-              if (resp && resp.access_token) {
-                state.gmail.accessToken = resp.access_token;
-                resolve(resp.access_token);
-              } else {
-                reject(new Error(resp?.error || 'Gmail 인증이 취소되었습니다.'));
+              if (resp?.error || !resp?.access_token) {
+                reject(new Error(resp?.error_description || 'Gmail 인증이 취소되었습니다.'));
+                return;
               }
+              state.gmail.accessToken = resp.access_token;
+              resolve(resp.access_token);
             },
           });
           tokenClient.requestAccessToken({ prompt: state.gmail.accessToken ? '' : 'consent' });
@@ -652,109 +566,141 @@
           headers: { Authorization: `Bearer ${state.gmail.accessToken}` },
         });
         if (!res.ok) {
-          throw new Error(`Gmail API 오류 (${res.status})`);
+          throw new Error(`Gmail API 요청 실패 (${res.status})`);
         }
         return res.json();
       }
 
+      function getHeader(headers, name) {
+        const found = (headers || []).find((h) => h.name?.toLowerCase() === name.toLowerCase());
+        return found?.value || '';
+      }
+
+      function decodeBase64Url(data) {
+        if (!data) return '';
+        const normalized = data.replace(/-/g, '+').replace(/_/g, '/');
+        try {
+          const binary = atob(normalized);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new TextDecoder('utf-8').decode(bytes);
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function extractBodyText(payload) {
+        if (!payload) return '';
+        if (payload.mimeType === 'text/plain' && payload.body?.data) {
+          return decodeBase64Url(payload.body.data);
+        }
+        if (payload.mimeType === 'text/html' && payload.body?.data) {
+          const html = decodeBase64Url(payload.body.data);
+          const tmp = document.createElement('div');
+          tmp.innerHTML = html;
+          return tmp.textContent || tmp.innerText || '';
+        }
+        if (Array.isArray(payload.parts)) {
+          for (const part of payload.parts) {
+            if (part.mimeType === 'text/plain') {
+              const txt = extractBodyText(part);
+              if (txt) return txt;
+            }
+          }
+          for (const part of payload.parts) {
+            const txt = extractBodyText(part);
+            if (txt) return txt;
+          }
+        }
+        return '';
+      }
+
+      function renderGmailLabels() {
+        const listEl = document.getElementById('gmail-label-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        const labels = state.gmail.labels.length
+          ? state.gmail.labels
+          : [{ id: 'INBOX', name: '받은편지함' }];
+
+        labels.forEach((lbl) => {
+          const active = lbl.id === state.gmail.selectedLabelId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = active
+            ? 'w-full text-left px-3 py-2 rounded-xl text-xs font-bold bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 cursor-pointer'
+            : 'w-full text-left px-3 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-zinc-800 cursor-pointer';
+          btn.textContent = lbl.name;
+          btn.addEventListener('click', () => {
+            state.gmail.selectedLabelId = lbl.id;
+            const titleEl = document.getElementById('gmail-current-label-title');
+            if (titleEl) titleEl.textContent = lbl.name;
+            renderGmailLabels();
+            loadGmailMessages(lbl.id);
+          });
+          listEl.appendChild(btn);
+        });
+      }
+
       async function loadGmailLabels() {
         const data = await gmailFetchJson('labels');
-        const labels = Array.isArray(data.labels) ? data.labels : [];
-        const preferredOrder = ['INBOX', 'STARRED', 'SENT', 'DRAFT', 'TRASH'];
-        labels.sort((a, b) => {
-          const ia = preferredOrder.indexOf(a.id);
-          const ib = preferredOrder.indexOf(b.id);
-          if (ia !== -1 || ib !== -1) {
-            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
-          }
-          return formatLabelName(a).localeCompare(formatLabelName(b), 'ko');
-        });
-        state.gmail.labels = labels;
+        const labelMap = {
+          INBOX: '받은편지함',
+          STARRED: '별표편지함',
+          SENT: '보낸편지함',
+          DRAFT: '임시보관함',
+          TRASH: '휴지통',
+          SPAM: '스팸함',
+        };
+        const raw = Array.isArray(data.labels) ? data.labels : [];
+        const preferred = ['INBOX', 'STARRED', 'SENT', 'DRAFT', 'SPAM', 'TRASH'];
+        const sorted = raw
+          .filter((l) => l.type === 'system' ? preferred.includes(l.id) : true)
+          .sort((a, b) => {
+            const ia = preferred.indexOf(a.id);
+            const ib = preferred.indexOf(b.id);
+            if (ia !== -1 && ib !== -1) return ia - ib;
+            if (ia !== -1) return -1;
+            if (ib !== -1) return 1;
+            return (a.name || '').localeCompare(b.name || '', 'ko');
+          })
+          .map((l) => ({ id: l.id, name: labelMap[l.id] || l.name }));
+
+        state.gmail.labels = sorted;
         renderGmailLabels();
       }
 
-      async function loadGmailMessages(labelId = state.gmail.selectedLabelId) {
-        state.gmail.selectedLabelId = labelId;
-        state.gmail.loading = true;
-        renderGmailLabels();
-        renderGmailMessages();
-
+      async function loadGmailMessages(labelId = 'INBOX') {
+        const listEl = document.getElementById('gmail-message-list');
+        if (listEl) {
+          listEl.innerHTML = '<li class="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">메일을 불러오는 중...</li>';
+        }
         try {
-          const query = new URLSearchParams({ maxResults: '25' });
-          if (labelId) query.set('labelIds', labelId);
-          const listData = await gmailFetchJson(`messages?${query.toString()}`);
-          const refs = Array.isArray(listData.messages) ? listData.messages : [];
-
-          const details = await Promise.all(
+          const data = await gmailFetchJson(`messages?maxResults=25&labelIds=${encodeURIComponent(labelId)}`);
+          const refs = Array.isArray(data.messages) ? data.messages : [];
+          const messages = await Promise.all(
             refs.map(async (ref) => {
               const msg = await gmailFetchJson(`messages/${ref.id}?format=full`);
               const headers = msg.payload?.headers || [];
               return {
                 id: msg.id,
-                threadId: msg.threadId,
-                subject: getHeader(headers, 'Subject') || '(제목 없음)',
                 from: getHeader(headers, 'From') || '(발신자 없음)',
+                subject: getHeader(headers, 'Subject') || '(제목 없음)',
                 date: getHeader(headers, 'Date') || '',
                 snippet: msg.snippet || '',
-                unread: Array.isArray(msg.labelIds) && msg.labelIds.includes('UNREAD'),
                 body: extractBodyText(msg.payload) || msg.snippet || '',
+                unread: Array.isArray(msg.labelIds) && msg.labelIds.includes('UNREAD'),
               };
             })
           );
-
-          state.gmail.messages = details;
-          state.gmail.selectedMessageId = details[0]?.id || null;
-        } catch (err) {
-          showToast(err.message || '메일을 불러오지 못했습니다.');
-        } finally {
-          state.gmail.loading = false;
+          state.gmail.messages = messages;
+          state.gmail.selectedMessageId = messages[0]?.id || null;
           renderGmailMessages();
           renderGmailReader();
+        } catch (err) {
+          showToast(err.message || '메일 목록을 불러오지 못했습니다.');
         }
-      }
-
-      function renderGmailLabels() {
-        const container = document.getElementById('gmail-label-list');
-        const titleEl = document.getElementById('gmail-current-label-title');
-        if (!container) return;
-
-        const currentLabel = state.gmail.labels.find((l) => l.id === state.gmail.selectedLabelId);
-        if (titleEl) {
-          titleEl.textContent = currentLabel ? formatLabelName(currentLabel) : state.gmail.selectedLabelId;
-        }
-
-        if (state.gmail.labels.length === 0) return;
-        container.innerHTML = '';
-
-        state.gmail.labels.forEach((label) => {
-          const active = label.id === state.gmail.selectedLabelId;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = [
-            'w-full flex items-center justify-between px-3 py-2 rounded-r-full text-xs transition cursor-pointer text-left',
-            active
-              ? 'bg-[#d3e3fd] dark:bg-indigo-950/80 text-[#041e49] dark:text-indigo-200 font-bold'
-              : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-zinc-800',
-          ].join(' ');
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'truncate';
-          nameSpan.textContent = formatLabelName(label);
-          btn.appendChild(nameSpan);
-
-          if (typeof label.messagesUnread === 'number' && label.messagesUnread > 0) {
-            const badge = document.createElement('span');
-            badge.className = 'ml-2 text-[11px] font-semibold';
-            badge.textContent = String(label.messagesUnread);
-            btn.appendChild(badge);
-          }
-
-          btn.addEventListener('click', () => {
-            if (!state.gmail.accessToken) return;
-            loadGmailMessages(label.id);
-          });
-          container.appendChild(btn);
-        });
       }
 
       function renderGmailMessages() {
@@ -763,62 +709,49 @@
         if (!listEl) return;
 
         const q = (state.gmail.searchQuery || '').trim().toLowerCase();
-        const filtered = state.gmail.messages.filter((m) => {
-          if (!q) return true;
-          return (
-            m.subject.toLowerCase().includes(q) ||
-            m.from.toLowerCase().includes(q) ||
-            m.snippet.toLowerCase().includes(q)
-          );
-        });
+        const filtered = q
+          ? state.gmail.messages.filter((m) =>
+              `${m.subject} ${m.from} ${m.snippet} ${m.body}`.toLowerCase().includes(q)
+            )
+          : state.gmail.messages;
 
         if (countEl) countEl.textContent = filtered.length ? `${filtered.length}통` : '';
         listEl.innerHTML = '';
 
-        if (state.gmail.loading) {
-          const li = document.createElement('li');
-          li.className = 'p-6 text-center text-xs text-slate-400 dark:text-zinc-500';
-          li.textContent = 'Gmail 메일을 불러오는 중...';
-          listEl.appendChild(li);
-          return;
-        }
-
         if (filtered.length === 0) {
-          const li = document.createElement('li');
-          li.className = 'p-6 text-center text-xs text-slate-400 dark:text-zinc-500';
-          li.textContent = state.gmail.accessToken ? '표시할 메일이 없습니다.' : '상단에 Gmail Client ID를 입력하고 연결해 주세요.';
-          listEl.appendChild(li);
+          listEl.innerHTML = '<li class="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">표시할 메일이 없습니다.</li>';
           return;
         }
 
         filtered.forEach((msg) => {
-          const selected = msg.id === state.gmail.selectedMessageId;
           const li = document.createElement('li');
-          li.className = [
-            'p-3.5 cursor-pointer transition',
-            selected ? 'bg-indigo-50/80 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-zinc-800/60',
-            msg.unread ? 'bg-white dark:bg-zinc-900' : 'bg-slate-50/40 dark:bg-zinc-900/50',
-          ].join(' ');
+          const selected = msg.id === state.gmail.selectedMessageId;
+          li.className = selected
+            ? 'p-3.5 bg-indigo-50/80 dark:bg-indigo-950/40 cursor-pointer'
+            : 'p-3.5 hover:bg-slate-50 dark:hover:bg-zinc-800/50 cursor-pointer';
 
           const top = document.createElement('div');
-          top.className = 'flex items-center justify-between gap-2 text-xs';
+          top.className = 'flex items-center justify-between gap-2';
+
           const fromEl = document.createElement('span');
-          fromEl.className = msg.unread ? 'font-bold truncate' : 'font-medium text-slate-600 dark:text-zinc-300 truncate';
+          fromEl.className = msg.unread ? 'text-xs font-bold truncate' : 'text-xs font-medium text-slate-700 dark:text-zinc-300 truncate';
           fromEl.textContent = msg.from;
+
           const dateEl = document.createElement('span');
-          dateEl.className = 'text-[11px] text-slate-400 shrink-0';
-          dateEl.textContent = msg.date ? msg.date.slice(0, 16) : '';
+          dateEl.className = 'text-[11px] text-slate-400 dark:text-zinc-500 shrink-0';
+          dateEl.textContent = msg.date ? new Date(msg.date).toLocaleDateString('ko-KR') : '';
+
           top.append(fromEl, dateEl);
 
-          const subj = document.createElement('p');
-          subj.className = msg.unread ? 'text-xs font-bold mt-1 truncate' : 'text-xs text-slate-700 dark:text-zinc-200 mt-1 truncate';
-          subj.textContent = msg.subject;
+          const subjEl = document.createElement('p');
+          subjEl.className = msg.unread ? 'text-xs font-semibold mt-0.5 truncate' : 'text-xs text-slate-700 dark:text-zinc-300 mt-0.5 truncate';
+          subjEl.textContent = msg.subject;
 
-          const snip = document.createElement('p');
-          snip.className = 'text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1';
-          snip.textContent = msg.snippet;
+          const snipEl = document.createElement('p');
+          snipEl.className = 'text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1';
+          snipEl.textContent = msg.snippet;
 
-          li.append(top, subj, snip);
+          li.append(top, subjEl, snipEl);
           li.addEventListener('click', () => {
             state.gmail.selectedMessageId = msg.id;
             renderGmailMessages();
@@ -829,41 +762,95 @@
       }
 
       function renderGmailReader() {
-        const reader = document.getElementById('gmail-reader');
-        if (!reader) return;
+        const readerEl = document.getElementById('gmail-reader');
+        if (!readerEl) return;
 
         const msg = state.gmail.messages.find((m) => m.id === state.gmail.selectedMessageId);
-        reader.innerHTML = '';
-
         if (!msg) {
-          reader.innerHTML = '<p class="text-xs text-slate-400 dark:text-zinc-500 text-center py-16">메일을 선택하면 본문이 표시됩니다.</p>';
+          readerEl.innerHTML = '<p class="text-xs text-slate-400 dark:text-zinc-500 text-center py-16">메일을 선택하면 본문이 표시됩니다.</p>';
           return;
         }
 
-        const h3 = document.createElement('h3');
-        h3.className = 'text-base font-bold leading-snug';
-        h3.textContent = msg.subject;
+        readerEl.innerHTML = '';
 
-        const meta = document.createElement('div');
-        meta.className = 'mt-2 pb-3 border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 space-y-0.5';
-        const fromP = document.createElement('p');
-        fromP.textContent = `보낸사람: ${msg.from}`;
-        const dateP = document.createElement('p');
-        dateP.textContent = `날짜: ${msg.date}`;
-        meta.append(fromP, dateP);
+        const subjectEl = document.createElement('h3');
+        subjectEl.className = 'text-base font-bold leading-snug';
+        subjectEl.textContent = msg.subject;
 
-        const body = document.createElement('div');
-        body.className = 'mt-4 text-xs leading-relaxed whitespace-pre-wrap break-words text-slate-700 dark:text-zinc-200';
-        body.textContent = msg.body;
+        const metaEl = document.createElement('p');
+        metaEl.className = 'text-xs text-slate-500 dark:text-zinc-400 mt-1 pb-3 border-b border-slate-200 dark:border-zinc-800';
+        metaEl.textContent = `${msg.from} · ${msg.date}`;
 
-        reader.append(h3, meta, body);
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'text-xs leading-relaxed text-slate-700 dark:text-zinc-200 pt-3 whitespace-pre-line break-words';
+        bodyEl.textContent = msg.body || '(본문 없음)';
+
+        readerEl.append(subjectEl, metaEl, bodyEl);
       }
 
-      function summarizeBodyLocally(bodyText) {
-        const cleaned = (bodyText || '').replace(/\s+/g, ' ').trim();
+      function summarizeBodyLocally(bodyText, subject = '') {
+        const cleaned = (bodyText || '')
+          .replace(/https?:\/\/\S+/g, ' ')
+          .replace(/[-_=*]{3,}/g, ' ')
+          .replace(/\r?\n+/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
         if (!cleaned) return '요약할 본문 내용이 없습니다.';
-        const sentences = cleaned.split(/(?<=[.!?。])\s+/).filter(Boolean);
-        return sentences.slice(0, 2).join(' ').slice(0, 240);
+
+        // 문장 단위로 분리하되, 한국어/영문 문장부호 및 짧은 줄바꿈 조각을 함께 고려
+        const rawParts = cleaned
+          .split(/(?<=[.!?。…])\s+|(?<=[다요음함됨임]\.)\s*/)
+          .map((s) => s.trim())
+          .filter((s) => s.length >= 8);
+
+        const candidates = rawParts.length > 0 ? rawParts : [cleaned];
+        const picked = [];
+        for (const part of candidates) {
+          if (subject && part.toLowerCase() === subject.toLowerCase()) continue;
+          picked.push(part);
+          if (picked.length >= 3 || picked.join(' ').length >= 340) break;
+        }
+
+        const merged = (picked.length > 0 ? picked : candidates.slice(0, 2)).join(' ');
+        const lines = merged.length > 420 ? `${merged.slice(0, 417)}...` : merged;
+
+        // 핵심 키워드/요청사항 힌트 추출
+        const actionMatches = cleaned.match(/[^.!?]*?(요청|확인|회신|제출|일정|회의|마감|승인|공유|결제|예약)[^.!?]*[.!?]?/g) || [];
+        const keyAction = actionMatches[0]?.trim();
+        if (keyAction && !lines.includes(keyAction)) {
+          return `${lines}\n• 핵심: ${keyAction.slice(0, 120)}`;
+        }
+        return lines;
+      }
+
+      async function summarizeWithGeminiIfAvailable(subject, from, bodyText) {
+        const apiKey = (localStorage.getItem(STORAGE_KEYS.geminiApiKey) || '').trim();
+        if (!apiKey) return summarizeBodyLocally(bodyText, subject);
+
+        const clippedBody = (bodyText || '').slice(0, 4000);
+        const prompt = [
+          '다음 메일의 본문을 읽고 한국어로 2~3문장 핵심 요약과 실행 항목(있으면 1줄)을 작성하세요.',
+          `제목: ${subject}`,
+          `보낸사람: ${from}`,
+          `본문:\n${clippedBody}`,
+        ].join('\n');
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+            }),
+          });
+          if (!res.ok) return summarizeBodyLocally(bodyText, subject);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          return text || summarizeBodyLocally(bodyText, subject);
+        } catch (err) {
+          return summarizeBodyLocally(bodyText, subject);
+        }
       }
 
       function buildGmailDateQuery(dateStr) {
@@ -911,13 +898,15 @@
               const msg = await gmailFetchJson(`messages/${ref.id}?format=full`);
               const headers = msg.payload?.headers || [];
               const dateHeader = getHeader(headers, 'Date') || targetDate;
+              const subject = getHeader(headers, 'Subject') || '(제목 없음)';
+              const from = getHeader(headers, 'From') || '(발신자 없음)';
               const body = extractBodyText(msg.payload) || msg.snippet || '';
               return {
                 id: msg.id,
-                subject: getHeader(headers, 'Subject') || '(제목 없음)',
-                from: getHeader(headers, 'From') || '(발신자 없음)',
+                subject,
+                from,
                 date: dateHeader,
-                summary: summarizeBodyLocally(body),
+                summary: await summarizeWithGeminiIfAvailable(subject, from, body),
               };
             })
           );
