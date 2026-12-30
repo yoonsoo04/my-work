@@ -222,6 +222,14 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
       function showToast(msg, type = 'info') {
         const el = document.getElementById('toast');
         el.textContent = msg;
@@ -235,6 +243,16 @@
         el.classList.remove('hidden');
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+      }
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
       }
 
       const now = new Date();
@@ -273,6 +291,17 @@
       function saveEvents() { localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(state.events)); }
       function saveTodos() { localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(state.todos)); }
       function saveMails() { localStorage.setItem(STORAGE_KEYS.mails, JSON.stringify(state.mails)); }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
 
       function renderKpis() {
         const todayEvents = (state.events[todayKey] || []).length;
@@ -379,10 +408,6 @@
         state.memos[state.selectedDate] = e.target.value;
         saveMemos();
       });
-          li.appendChild(del);
-          listEl.appendChild(li);
-        });
-      }
 
       document.getElementById('event-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -477,41 +502,21 @@
         });
         renderKpis();
       }
-        state.todos.forEach((todo, idx) => {
-          const li = document.createElement('li');
-          li.className = 'py-3 flex items-center justify-between gap-3';
-          const left = document.createElement('label');
-          left.className = 'flex items-center gap-2.5 text-sm cursor-pointer';
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.checked = Boolean(todo.done);
-          cb.className = 'w-4 h-4 rounded accent-blue-600';
-          cb.addEventListener('change', () => {
-            todo.done = cb.checked;
-            saveTodos();
-            renderTodos();
-          });
-          const span = document.createElement('span');
-          span.textContent = todo.text + (todo.due ? ` (${todo.due})` : '');
-          if (todo.done) span.className = 'line-through text-slate-400';
-          left.append(cb, span);
-
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '삭제';
-          del.className = 'text-xs text-rose-500 hover:underline cursor-pointer';
-          del.addEventListener('click', () => {
-            state.todos.splice(idx, 1);
-            saveTodos();
-            renderTodos();
-          });
-          li.append(left, del);
-          listEl.appendChild(li);
-        });
-      }
 
       document.getElementById('todo-form').addEventListener('submit', e => {
-// ... existing code ... -->
+        e.preventDefault();
+        const inputEl = document.getElementById('todo-input');
+        const dueEl = document.getElementById('todo-due');
+        const text = inputEl.value.trim();
+        if (!text) return;
+        state.todos.unshift({
+          id: Date.now(),
+          text,
+          due: dueEl.value || '',
+          done: false
+        });
+        saveTodos();
+        inputEl.value = '';
         renderTodos();
         showToast('할 일이 추가되었습니다.', 'success');
       });
