@@ -37,6 +37,25 @@
       </nav>
     </header>
 
+    <!-- 상단 요약 KPI 카드 (원래 초기화면 구성 복원) -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">오늘 일정</p>
+        <p id="kpi-today-events" class="text-2xl font-extrabold mt-1 text-blue-600 dark:text-blue-400">0건</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">캘린더 기준</p>
+      </div>
+      <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">남은 할 일</p>
+        <p id="kpi-open-todos" class="text-2xl font-extrabold mt-1 text-amber-600 dark:text-amber-400">0건</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">완료 체크 시 자동 갱신</p>
+      </div>
+      <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-4 shadow-sm">
+        <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">조치 필요 메일</p>
+        <p id="kpi-action-mails" class="text-2xl font-extrabold mt-1 text-rose-600 dark:text-rose-400">0건</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">선택 날짜 기준 미처리</p>
+      </div>
+    </section>
+
     <!-- 탭 1: 캘린더 -->
     <section id="panel-calendar" class="tab-panel space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -68,6 +87,13 @@
             </div>
           </form>
           <ul id="event-list" class="space-y-2"></ul>
+          <div class="pt-3 border-t border-slate-100 dark:border-zinc-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="date-memo" class="text-xs font-semibold text-slate-600 dark:text-zinc-300">날짜 메모</label>
+              <span id="memo-saved-label" class="text-[11px] text-slate-400">자동 저장</span>
+            </div>
+            <textarea id="date-memo" rows="3" placeholder="이 날짜에 남겨둘 메모를 적으세요..." class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700"></textarea>
+          </div>
         </div>
       </div>
     </section>
@@ -75,7 +101,15 @@
     <!-- 탭 2: 할 일 -->
     <section id="panel-todos" class="tab-panel hidden space-y-4">
       <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm space-y-4">
-        <h2 class="text-lg font-bold">업무 할 일</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold">업무 할 일</h2>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button data-todo-filter="all" class="todo-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer">전체</button>
+            <button data-todo-filter="open" class="todo-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-zinc-800 cursor-pointer">미완료</button>
+            <button data-todo-filter="done" class="todo-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-zinc-800 cursor-pointer">완료</button>
+            <button id="restore-sample-todo-btn" type="button" class="px-2.5 py-1 rounded-lg font-semibold bg-blue-50 dark:bg-blue-500/15 text-blue-600 dark:text-blue-300 hover:bg-blue-100 cursor-pointer">기본 할 일 복원</button>
+          </div>
+        </div>
         <form id="todo-form" class="flex flex-col sm:flex-row gap-2.5">
           <input id="todo-input" type="text" required placeholder="할 일을 입력하세요" class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
           <input id="todo-due" type="date" class="px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
@@ -124,7 +158,13 @@
             <button id="fetch-date-mails-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">해당일 메일 불러오기</button>
             <button id="resummarize-all-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 cursor-pointer">표시된 메일 전체 재요약</button>
           </div>
-          <span id="mail-count-label" class="text-xs font-medium text-slate-500 dark:text-zinc-400"></span>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 text-xs">
+              <button data-mail-filter="all" class="mail-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900 cursor-pointer">전체</button>
+              <button data-mail-filter="action" class="mail-filter-btn px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-zinc-800 cursor-pointer">조치 필요</button>
+            </div>
+            <span id="mail-count-label" class="text-xs font-medium text-slate-500 dark:text-zinc-400"></span>
+          </div>
         </div>
 
         <details class="rounded-xl border border-slate-200 dark:border-zinc-800 p-3.5 bg-slate-50/70 dark:bg-zinc-800/40">
@@ -151,6 +191,7 @@
     (function () {
       const STORAGE_KEYS = {
         events: 'work_cal_events_v1',
+        memos: 'work_cal_memos_v1',
         todos: 'work_cal_todos_v1',
         mails: 'work_cal_mails_v1',
         clientId: 'work_cal_gmail_client_id_v1',
@@ -206,24 +247,41 @@
         selectedDate: todayKey,
         mailSelectedDate: todayKey,
         events: loadJson(STORAGE_KEYS.events, {}),
+        memos: loadJson(STORAGE_KEYS.memos, {}),
         todos: loadJson(STORAGE_KEYS.todos, []),
         mails: loadJson(STORAGE_KEYS.mails, []),
+        todoFilter: 'all',
+        mailFilter: 'all',
         clientId: localStorage.getItem(STORAGE_KEYS.clientId) || '',
         geminiApiKey: localStorage.getItem(STORAGE_KEYS.geminiKey) || '',
         gmailAccessToken: ''
       };
 
-      function loadJson(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : fallback;
-        } catch {
-          return fallback;
-        }
+      // 최초 방문 시 샘플 데이터 제공 (기존 저장 내역이 전혀 없을 때만)
+      if (!localStorage.getItem(STORAGE_KEYS.events) && Object.keys(state.events).length === 0) {
+        state.events[todayKey] = [{ title: '주간 업무 점검', time: '16:00' }];
+        localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(state.events));
       }
+      if (!localStorage.getItem(STORAGE_KEYS.todos) && state.todos.length === 0) {
+        state.todos = [
+          { id: 1, text: 'Gmail 연동 및 요약 품질 확인', due: todayKey, done: false }
+        ];
+        localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(state.todos));
+      }
+
+      function saveMemos() { localStorage.setItem(STORAGE_KEYS.memos, JSON.stringify(state.memos)); }
       function saveEvents() { localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(state.events)); }
       function saveTodos() { localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(state.todos)); }
       function saveMails() { localStorage.setItem(STORAGE_KEYS.mails, JSON.stringify(state.mails)); }
+
+      function renderKpis() {
+        const todayEvents = (state.events[todayKey] || []).length;
+        const openTodos = state.todos.filter(t => !t.done).length;
+        const actionMails = state.mails.filter(m => m.date === state.mailSelectedDate && m.needsAction && !m.completed).length;
+        document.getElementById('kpi-today-events').textContent = `${todayEvents}건`;
+        document.getElementById('kpi-open-todos').textContent = `${openTodos}건`;
+        document.getElementById('kpi-action-mails').textContent = `${actionMails}건`;
+      }
 
       // 탭 전환
       function setActiveTab(tabName) {
@@ -287,11 +345,14 @@
 
       function renderSelectedDateEvents() {
         document.getElementById('selected-date-title').textContent = state.selectedDate;
+        const memoEl = document.getElementById('date-memo');
+        memoEl.value = state.memos[state.selectedDate] || '';
         const listEl = document.getElementById('event-list');
         const events = state.events[state.selectedDate] || [];
         listEl.innerHTML = '';
         if (events.length === 0) {
           listEl.innerHTML = '<li class="text-xs text-slate-400 py-3 text-center">등록된 일정이 없습니다.</li>';
+          renderKpis();
           return;
         }
         events.forEach((ev, idx) => {
@@ -308,6 +369,16 @@
             renderCalendar();
             renderSelectedDateEvents();
           });
+          li.appendChild(del);
+          listEl.appendChild(li);
+        });
+        renderKpis();
+      }
+
+      document.getElementById('date-memo').addEventListener('input', e => {
+        state.memos[state.selectedDate] = e.target.value;
+        saveMemos();
+      });
           li.appendChild(del);
           listEl.appendChild(li);
         });
@@ -347,13 +418,65 @@
       });
 
       // 할 일
+      document.querySelectorAll('.todo-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.todoFilter = btn.dataset.todoFilter;
+          document.querySelectorAll('.todo-filter-btn').forEach(b => {
+            const active = b.dataset.todoFilter === state.todoFilter;
+            b.className = 'todo-filter-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer ' + (
+              active ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-slate-100 dark:bg-zinc-800'
+            );
+          });
+          renderTodos();
+        });
+      });
+
       function renderTodos() {
         const listEl = document.getElementById('todo-list');
+        const items = state.todos.filter(t => {
+          if (state.todoFilter === 'open') return !t.done;
+          if (state.todoFilter === 'done') return t.done;
+          return true;
+        });
         listEl.innerHTML = '';
-        if (state.todos.length === 0) {
-          listEl.innerHTML = '<li class="py-6 text-center text-sm text-slate-400">등록된 할 일이 없습니다.</li>';
+        if (items.length === 0) {
+          listEl.innerHTML = '<li class="py-6 text-center text-sm text-slate-400">표시할 할 일이 없습니다.</li>';
+          renderKpis();
           return;
         }
+        items.forEach(todo => {
+          const li = document.createElement('li');
+          li.className = 'py-3 flex items-center justify-between gap-3';
+          const left = document.createElement('label');
+          left.className = 'flex items-center gap-2.5 text-sm cursor-pointer';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = Boolean(todo.done);
+          cb.className = 'w-4 h-4 rounded accent-blue-600';
+          cb.addEventListener('change', () => {
+            todo.done = cb.checked;
+            saveTodos();
+            renderTodos();
+          });
+          const span = document.createElement('span');
+          span.textContent = todo.text + (todo.due ? ` (${todo.due})` : '');
+          if (todo.done) span.className = 'line-through text-slate-400';
+          left.append(cb, span);
+
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '삭제';
+          del.className = 'text-xs text-rose-500 hover:underline cursor-pointer';
+          del.addEventListener('click', () => {
+            state.todos = state.todos.filter(t => t.id !== todo.id);
+            saveTodos();
+            renderTodos();
+          });
+          li.append(left, del);
+          listEl.appendChild(li);
+        });
+        renderKpis();
+      }
         state.todos.forEach((todo, idx) => {
           const li = document.createElement('li');
           li.className = 'py-3 flex items-center justify-between gap-3';
@@ -388,17 +511,20 @@
       }
 
       document.getElementById('todo-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const input = document.getElementById('todo-input');
-        const due = document.getElementById('todo-due');
-        const text = input.value.trim();
-        if (!text) return;
-        state.todos.unshift({ id: Date.now(), text, due: due.value, done: false });
-        saveTodos();
-        input.value = '';
-        due.value = '';
+// ... existing code ... -->
         renderTodos();
         showToast('할 일이 추가되었습니다.', 'success');
+      });
+
+      document.getElementById('restore-sample-todo-btn').addEventListener('click', () => {
+        const sampleText = 'Gmail 연동 및 요약 품질 확인';
+        const exists = state.todos.some(t => t.text === sampleText && t.due === todayKey);
+        if (!exists) {
+          state.todos.unshift({ id: Date.now(), text: sampleText, due: todayKey, done: false });
+          saveTodos();
+          renderTodos();
+        }
+        showToast('기본 할 일을 확인했습니다.', 'success');
       });
 
       // 메일 요약 엔진 (노이즈 제거 + 규칙 기반 + Gemini AI 폴백)
@@ -560,20 +686,36 @@ ${cleanedBody.slice(0, 4000)}`;
       }
 
       // 메일 렌더링
+      document.querySelectorAll('.mail-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mailFilter = btn.dataset.mailFilter;
+          document.querySelectorAll('.mail-filter-btn').forEach(b => {
+            const active = b.dataset.mailFilter === state.mailFilter;
+            b.className = 'mail-filter-btn px-2.5 py-1 rounded-lg font-semibold cursor-pointer ' + (
+              active ? 'bg-slate-900 text-white dark:bg-zinc-100 dark:text-zinc-900' : 'bg-slate-100 dark:bg-zinc-800'
+            );
+          });
+          renderMails();
+        });
+      });
+
       function renderMails() {
         const listEl = document.getElementById('mail-list');
-        const filtered = state.mails.filter(m => m.date === state.mailSelectedDate);
+        const filtered = state.mails.filter(m => {
+          if (m.date !== state.mailSelectedDate) return false;
+          if (state.mailFilter === 'action') return Boolean(m.needsAction) && !m.completed;
+          return true;
+        });
         document.getElementById('mail-count-label').textContent = `${state.mailSelectedDate} 기준 ${filtered.length}통`;
         listEl.innerHTML = '';
-
+        renderKpis();
         if (filtered.length === 0) {
-          listEl.innerHTML = '<li class="py-8 text-center text-sm text-slate-400">선택한 날짜의 요약된 메일이 없습니다.</li>';
+          listEl.innerHTML = '<li class="py-8 text-center text-sm text-slate-400">해당 날짜에 표시할 메일이 없습니다.</li>';
           return;
         }
-
         filtered.forEach(mail => {
           const li = document.createElement('li');
-          li.className = 'rounded-2xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50/60 dark:bg-zinc-900 space-y-3';
+          li.className = 'rounded-2xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-900/60 p-4 space-y-3';
 
           const top = document.createElement('div');
           top.className = 'flex flex-wrap items-center justify-between gap-2';
@@ -581,6 +723,12 @@ ${cleanedBody.slice(0, 4000)}`;
           const leftBadges = document.createElement('div');
           leftBadges.className = 'flex flex-wrap items-center gap-1.5';
 
+          if (mail.needsAction && !mail.completed) {
+            const actBadge = document.createElement('span');
+            actBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300';
+            actBadge.textContent = '조치 필요';
+            leftBadges.appendChild(actBadge);
+          }
           if (mail.source === 'gmail') {
             const srcBadge = document.createElement('span');
             srcBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300';
@@ -682,7 +830,7 @@ ${cleanedBody.slice(0, 4000)}`;
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          del.textContent = '삭제';
+          delBtn.textContent = '삭제';
           delBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 cursor-pointer';
           delBtn.addEventListener('click', () => {
             state.mails = state.mails.filter(m => m.id !== mail.id);
@@ -918,6 +1066,7 @@ ${cleanedBody.slice(0, 4000)}`;
       renderSelectedDateEvents();
       renderTodos();
       renderMails();
+      renderKpis();
     })();
   </script>
 </body>
