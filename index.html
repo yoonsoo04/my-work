@@ -3,1030 +3,932 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>내 업무 캘린더</title>
+  <title>일정 & 할 일 대시보드</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
   </style>
 </head>
-<body class="bg-slate-50 dark:bg-zinc-950 text-slate-900 dark:text-zinc-100 min-h-screen">
-  <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-    <!-- 헤더 -->
-    <header class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 shadow-sm">
-      <div class="flex flex-wrap items-center gap-4">
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-20 border-b border-slate-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">D</div>
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">내 업무 캘린더</h1>
-          <p id="today-label" class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+          <h1 class="text-base font-bold leading-tight">일정 &amp; 할 일</h1>
+          <p id="today-label" class="text-xs text-slate-500 dark:text-zinc-400"></p>
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- 탭 네비게이션 (헤더 우측 상단) -->
-        <nav class="flex items-center gap-1.5 mr-1">
-          <button type="button" data-tab="calendar" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white cursor-pointer">캘린더</button>
-          <button type="button" data-tab="todos" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">할 일</button>
-          <button type="button" data-tab="mails" class="tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 cursor-pointer">Gmail</button>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <nav class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl" aria-label="메인 탭">
+          <button type="button" data-tab="calendar" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">캘린더</button>
+          <button type="button" data-tab="todos" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">할 일</button>
+          <button type="button" data-tab="mail" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Mail</button>
         </nav>
-        <button id="theme-toggle-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">
-    <!-- 3. Gmail 탭 -->
-    <section id="tab-mails" class="tab-panel hidden bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="space-y-1">
-          <h2 class="text-lg font-bold">Gmail</h2>
-          <p class="text-xs text-slate-500 dark:text-zinc-400">Gmail 전체 메일·라벨 동기화 및 선택한 날짜의 메일 요약을 관리합니다.</p>
-        </div>
-        <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
-          <button type="button" data-mail-subtab="gmail" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 shadow-sm cursor-pointer">Gmail</button>
-          <button type="button" data-mail-subtab="summary" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-300 cursor-pointer">Mail 요약</button>
-        </div>
+        <button id="theme-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
+          테마 전환
+        </button>
       </div>
+    </div>
+  </header>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5">
-        <input id="gmail-client-id" type="text" placeholder="Gmail Client ID (예: 123456-xxx.apps.googleusercontent.com)" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700" />
-        <input id="gemini-api-key" type="password" placeholder="Gemini API Key (예: AIzaSy... 선택, AI 요약용)" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700" />
-      </div>
-
-      <!-- 하위 탭 1: Gmail -->
-      <div id="mail-subtab-gmail" class="mail-subtab-panel space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="mail-label-filters" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="flex items-center gap-2">
-            <span id="gmail-sync-status" class="text-xs text-slate-400">Gmail 미연결</span>
-            <button id="fetch-gmail-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Gmail 불러오기</button>
-          </div>
-        </div>
-
-        <div id="mail-list" class="space-y-3"></div>
-      </div>
-
-      <!-- 하위 탭 2: Mail 요약 (드롭다운 캘린더 날짜 선택 + 불러오기/요약) -->
-      <div id="mail-subtab-summary" class="mail-subtab-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5">
-          <div class="relative">
-            <button id="summary-calendar-toggle-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 flex items-center gap-2 cursor-pointer">
-              <span id="summary-selected-date-label"></span>
-              <span>▾</span>
-            </button>
-            <div id="summary-calendar-popover" class="hidden absolute left-0 mt-2 z-30 w-72 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700 shadow-xl p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <button id="summary-cal-prev" type="button" class="px-2 py-1 rounded-lg text-xs border border-slate-200 dark:border-zinc-700 cursor-pointer">‹</button>
-                <span id="summary-cal-title" class="text-xs font-bold"></span>
-                <button id="summary-cal-next" type="button" class="px-2 py-1 rounded-lg text-xs border border-slate-200 dark:border-zinc-700 cursor-pointer">›</button>
-              </div>
-              <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-slate-400">
-                <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-              </div>
-              <div id="summary-cal-grid" class="grid grid-cols-7 gap-1"></div>
-            </div>
-            <input id="mail-target-date" type="hidden" />
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="summarize-date-mails-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">불러오기</button>
-          </div>
-        </div>
-
-        <div id="date-mail-summary-list" class="space-y-3"></div>
-      </div>
-    </section>
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <!-- 토스트 메시지 -->
+    <div id="toast-box" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 px-4 py-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-200"></div>
 
     <!-- 1. 캘린더 탭 -->
-    <section id="tab-calendar" class="tab-panel grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 id="cal-month-title" class="text-lg font-bold"></h2>
-          <div class="flex items-center gap-2">
-            <button id="prev-month-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">이전 달</button>
-            <button id="today-month-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">오늘</button>
-            <button id="next-month-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">다음 달</button>
+    <section id="tab-calendar" class="tab-panel space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 월간 캘린더 -->
+        <div class="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h2 id="calendar-title" class="text-lg font-bold"></h2>
+            <div class="flex items-center gap-1.5">
+              <button id="prev-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">이전</button>
+              <button id="today-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">오늘</button>
+              <button id="next-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">다음</button>
+            </div>
           </div>
-        </div>
-        <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500 dark:text-zinc-400">
-          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-        </div>
-        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
-      </div>
 
-      <div class="bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-4">
-        <h3 id="selected-date-title" class="text-base font-bold"></h3>
-        <form id="event-form" class="flex flex-col gap-2">
-          <input id="event-title" type="text" required placeholder="일정 제목" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-          <input id="event-time" type="time" class="px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">일정 추가</button>
-        </form>
-        <ul id="selected-date-events" class="space-y-2"></ul>
+          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 dark:text-zinc-500 mb-2">
+            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- 선택 날짜 일정 -->
+        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm flex flex-col gap-4">
+          <div>
+            <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">선택된 날짜</p>
+            <h3 id="selected-date-title" class="text-base font-bold mt-0.5"></h3>
+          </div>
+
+          <form id="event-form" class="space-y-2.5">
+            <input id="event-title" type="text" required placeholder="일정 제목을 입력하세요" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex gap-2">
+              <input id="event-time" type="time" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button type="submit" class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 px-3 cursor-pointer">일정 추가</button>
+            </div>
+          </form>
+
+          <ul id="event-list" class="space-y-2 flex-1"></ul>
+        </div>
       </div>
     </section>
 
     <!-- 2. 할 일 탭 -->
-    <section id="tab-todos" class="tab-panel hidden bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
-      <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5 space-y-2">
+    <section id="tab-todos" class="tab-panel hidden space-y-6">
+      <!-- 기본업무 (최상단 배치, 실시간 인라인 편집 + 추가) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold">기본업무 (상시/반복 루틴)</h3>
+          <div>
+            <h2 class="text-base font-bold">기본업무</h2>
+            <p class="text-xs text-slate-500 dark:text-zinc-400">클릭해서 바로 수정하면 자동 저장됩니다.</p>
+          </div>
           <div class="flex items-center gap-2">
-            <button id="apply-routine-todos-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">오늘 할 일에 모두 추가</button>
-            <button id="add-routine-todo-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">추가</button>
+            <button id="add-routine-todo-btn" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
+              + 추가
+            </button>
+            <button id="apply-routine-todos-btn" type="button" class="rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold px-3 py-2 cursor-pointer">
+              오늘 할 일에 반영
+            </button>
           </div>
         </div>
-        <p class="text-[11px] text-slate-400">추가 버튼을 눌러 항목을 계속 늘리고, 각 칸을 클릭해 바로 입력하세요. (자동 저장)</p>
-        <ul id="routine-todo-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
+        <div id="routine-todo-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- 일반 할 일 추가 -->
-      <form id="todo-form" class="flex flex-col sm:flex-row gap-2">
-        <input id="todo-input" type="text" required placeholder="새 할 일 입력..." class="flex-1 px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-        <input id="todo-due" type="date" class="px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">추가</button>
-      </form>
+      <!-- 일반 할 일 -->
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-bold">오늘 할 일</h2>
+          <span id="todo-stats" class="text-xs text-slate-500 dark:text-zinc-400"></span>
+        </div>
 
-      <!-- 기본 할 일(템플릿) 직접 지정 및 추가 -->
-      <div class="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <label for="default-todo-input" class="text-xs font-semibold text-slate-700 dark:text-zinc-200">기본 할 일 문구 (초기/복원용)</label>
-          <span class="text-[11px] text-slate-400">저장 후 '기본 할 일 추가'로 바로 넣을 수 있습니다</span>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="default-todo-input" type="text" placeholder="예: Gmail 연동 및 요약 품질 확인" class="flex-1 px-3 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700" />
-          <button id="save-default-todo-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-zinc-700 hover:bg-slate-300 dark:hover:bg-zinc-600 cursor-pointer">기본 할 일 저장</button>
-          <button id="add-default-todo-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">기본 할 일 추가</button>
-          <button id="restore-default-todo-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 cursor-pointer">기본 할 일 복원</button>
-        </div>
+        <form id="todo-form" class="flex gap-2">
+          <input id="todo-input" type="text" required placeholder="할 일을 입력하세요" class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="rounded-xl bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white text-sm font-semibold px-4 py-2 cursor-pointer">등록</button>
+        </form>
+
+        <ul id="todo-list" class="space-y-2"></ul>
       </div>
-
-      <ul id="todo-list" class="divide-y divide-slate-100 dark:divide-zinc-800"></ul>
     </section>
 
-    <!-- 3. 메일 요약 탭 -->
-    <section id="tab-mails" class="tab-panel hidden bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl p-5 space-y-5">
-      <div class="flex flex-wrap items-start justify-between gap-3">
-        <div class="space-y-1">
-          <h2 class="text-lg font-bold">메일 요약</h2>
-          <p class="text-xs text-slate-500 dark:text-zinc-400">Gmail 전체 메일과 라벨을 동기화하고, 선택한 날짜의 메일을 불러와 요약합니다.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="mail-target-date" type="date" class="px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-          <button id="fetch-gmail-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer">Gmail 불러오기</button>
-          <button id="summarize-date-mails-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer">해당일 메일 요약</button>
-        </div>
+    <!-- 3. Mail 탭 (Gmail 스타일: 좌측 라벨 + 우측 메일 목록/본문) -->
+    <section id="tab-mail" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-wrap items-center gap-2.5">
+        <input
+          id="gmail-client-id"
+          type="text"
+          placeholder="Gmail OAuth Client ID (xxxx.apps.googleusercontent.com)"
+          class="flex-1 min-w-[240px] rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+        <button
+          id="gmail-connect-btn"
+          type="button"
+          class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
+        >
+          Gmail 연결 및 불러오기
+        </button>
+        <button
+          id="gmail-refresh-btn"
+          type="button"
+          class="rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold px-3 py-2 cursor-pointer"
+        >
+          새로고침
+        </button>
+        <span id="gmail-account-status" class="text-xs text-slate-500 dark:text-zinc-400">미연결</span>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 p-3.5">
-        <input id="gmail-client-id" type="text" placeholder="Gmail Client ID (OAuth Web Client ID)" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700" />
-        <input id="gemini-api-key" type="password" placeholder="Gemini API Key (선택, AI 요약용)" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-700" />
-      </div>
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-[#f6f8fc] dark:bg-zinc-950 overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
+        <!-- 좌측 Gmail 라벨 사이드바 -->
+        <aside class="md:col-span-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-zinc-800 bg-[#f6f8fc] dark:bg-zinc-900/70 p-3 flex flex-col gap-1">
+          <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
+            라벨
+          </div>
+          <div id="gmail-label-list" class="space-y-0.5">
+            <p class="px-2.5 py-2 text-xs text-slate-400 dark:text-zinc-500">연결 후 라벨이 표시됩니다.</p>
+          </div>
+        </aside>
 
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div id="mail-label-filters" class="flex flex-wrap items-center gap-1.5"></div>
-        <span id="gmail-sync-status" class="text-xs text-slate-400">Gmail 미연결</span>
-      </div>
+        <!-- 우측 메일 목록 + 선택 메일 본문 -->
+        <div class="md:col-span-9 bg-white dark:bg-zinc-900 flex flex-col">
+          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h2 id="gmail-current-label-title" class="text-sm font-bold">받은편지함</h2>
+              <span id="gmail-message-count" class="text-xs text-slate-400 dark:text-zinc-500"></span>
+            </div>
+            <input
+              id="gmail-search-input"
+              type="search"
+              placeholder="메일 검색 (제목, 발신자, 내용)"
+              class="w-full sm:w-64 rounded-full border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
 
-      <form id="mail-form" class="space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <input id="mail-subject" type="text" required placeholder="메일 제목" class="px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-          <input id="mail-sender" type="text" placeholder="보낸 사람 (예: 기획팀)" class="px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700" />
-          <select id="mail-label-select" class="px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700">
-            <option value="INBOX">INBOX</option>
-          </select>
+          <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0">
+            <!-- 메일 리스트 -->
+            <ul id="gmail-message-list" class="lg:col-span-6 divide-y divide-slate-100 dark:divide-zinc-800 overflow-y-auto max-h-[480px]">
+              <li class="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
+                상단에 Gmail Client ID를 입력하고 연결해 주세요.
+              </li>
+            </ul>
+
+            <!-- 선택 메일 본문 뷰어 -->
+            <article id="gmail-reader" class="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-zinc-800 p-5 overflow-y-auto max-h-[480px] bg-slate-50/40 dark:bg-zinc-950/30">
+              <p class="text-xs text-slate-400 dark:text-zinc-500 text-center py-16">
+                메일을 선택하면 본문이 표시됩니다.
+              </p>
+            </article>
+          </div>
         </div>
-        <textarea id="mail-body" rows="4" required placeholder="메일 본문을 붙여넣으세요..." class="w-full px-3.5 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700"></textarea>
-        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">요약 저장</button>
-      </form>
-
-      <div id="mail-list" class="space-y-3"></div>
+      </div>
     </section>
-  </div>
+  </main>
 
-  <!-- 토스트 알림 -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl text-sm font-medium text-white bg-slate-900 shadow-lg"></div>
-
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
     (function () {
       const STORAGE_KEYS = {
-        events: 'work_cal_events_v1',
-        todos: 'work_cal_todos_v1',
-        defaultTodo: 'work_cal_default_todo_v1',
-        routineTodos: 'work_cal_routine_todos_v1',
-        mails: 'work_cal_mails_v1',
-        clientId: 'work_cal_gmail_client_id_v1',
-        geminiKey: 'work_cal_gemini_key_v1',
-        theme: 'work_cal_theme_v1'
+        theme: 'dash_theme_v1',
+        events: 'dash_events_v1',
+        todos: 'dash_todos_v1',
+        routines: 'dash_routines_v1',
+        gmailClientId: 'dash_gmail_client_id_v1',
       };
 
-      const DEFAULT_TODO_FALLBACK = '기본 할 일: 오늘 우선순위 업무 1가지 완료하기';
+      const today = new Date();
+      const toDateStr = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const todayStr = toDateStr(today);
+
+      let state = {
+        activeTab: localStorage.getItem('dash_active_tab_v1') || 'calendar',
+        viewYear: today.getFullYear(),
+        viewMonth: today.getMonth(),
+        selectedDate: todayStr,
+        events: loadJson(STORAGE_KEYS.events, [
+          { id: 'ev-1', date: todayStr, time: '10:00', title: '주간 업무 점검' },
+        ]),
+        todos: loadJson(STORAGE_KEYS.todos, [
+          { id: 'td-1', text: '이메일 확인 및 회신', done: false },
+        ]),
+        routines: loadJson(STORAGE_KEYS.routines, [
+          '출근 후 메일함 확인',
+          '오늘 일정 우선순위 정리',
+          '오후 진행 상황 공유',
+          '퇴근 전 백업 및 메모 정리',
+        ]),
+        gmail: {
+          clientId: localStorage.getItem(STORAGE_KEYS.gmailClientId) || '',
+          accessToken: '',
+          labels: [],
+          selectedLabelId: 'INBOX',
+          messages: [],
+          selectedMessageId: null,
+          searchQuery: '',
+          loading: false,
+        },
+      };
 
       function loadJson(key, fallback) {
         try {
           const raw = localStorage.getItem(key);
           if (!raw) return fallback;
           const parsed = JSON.parse(raw);
-          return parsed ?? fallback;
-        } catch (_) {
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (err) {
           return fallback;
         }
       }
 
-      function formatDateKey(date) {
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, '0');
-        const d = String(date.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          showToast('저장 공간에 접근할 수 없습니다.');
+        }
       }
 
-      const now = new Date();
-      const todayKey = formatDateKey(now);
-
-      const state = {
-        viewYear: now.getFullYear(),
-        viewMonth: now.getMonth(),
-        selectedDate: todayKey,
-        events: loadJson(STORAGE_KEYS.events, {
-          [todayKey]: [{ id: 1, title: '주간 업무 점검', time: '10:00' }]
-        }),
-        todos: loadJson(STORAGE_KEYS.todos, [
-          { id: 1, text: DEFAULT_TODO_FALLBACK, due: todayKey, done: false }
-        ]),
-        defaultTodo: localStorage.getItem(STORAGE_KEYS.defaultTodo) || DEFAULT_TODO_FALLBACK,
-        routineTodos: loadJson(STORAGE_KEYS.routineTodos, [
-          '오전 메일 확인 및 조치 필요 항목 분류',
-          '일정·할 일 우선순위 점검'
-        ]),
-        mails: loadJson(STORAGE_KEYS.mails, []),
-        gmailLabels: loadJson('work_cal_gmail_labels_v1', [{ id: 'INBOX', name: 'INBOX' }]),
-        selectedLabelId: 'ALL',
-        gmailAccessToken: ''
-      };
-
-      function showToast(message, type = 'info') {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = message;
-        el.className = 'fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl text-sm font-medium text-white shadow-lg ' + (
-          type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-slate-900'
-        );
-        el.classList.remove('hidden');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2600);
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
       }
 
-      function saveEvents() { localStorage.setItem(STORAGE_KEYS.events, JSON.stringify(state.events)); }
-      function saveTodos() { localStorage.setItem(STORAGE_KEYS.todos, JSON.stringify(state.todos)); }
-      function saveRoutineTodos() { localStorage.setItem(STORAGE_KEYS.routineTodos, JSON.stringify(state.routineTodos)); }
-      function saveMails() { localStorage.setItem(STORAGE_KEYS.mails, JSON.stringify(state.mails)); }
-
-      // 테마 초기화
-      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-      if (savedTheme === 'dark') document.documentElement.classList.add('dark');
-      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
-        const isDark = document.documentElement.classList.toggle('dark');
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
         localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light');
-      });
-
-      // 탭 전환
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            const active = b.dataset.tab === tab;
-            b.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold cursor-pointer ' + (
-              active
-                ? 'bg-blue-600 text-white'
-                : 'bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800'
-            );
-          });
-          document.querySelectorAll('.tab-panel').forEach(panel => {
-            panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
-          });
-        });
-      });
-
-      // 오늘 날짜 표시
-      document.getElementById('today-label').textContent = now.toLocaleDateString('ko-KR', {
-        year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'
-      });
-
-      // KPI 렌더
-      function renderKpis() {
-        const todayEvents = (state.events[todayKey] || []).length;
-        const remainingTodos = state.todos.filter(t => !t.done).length;
-        const eventsEl = document.getElementById('kpi-events');
-        const todosEl = document.getElementById('kpi-todos');
-        const mailsEl = document.getElementById('kpi-mails');
-        if (eventsEl) eventsEl.textContent = `${todayEvents}건`;
-        if (todosEl) todosEl.textContent = `${remainingTodos}건`;
-        if (mailsEl) mailsEl.textContent = `${state.mails.length}건`;
+        const btn = document.getElementById('theme-toggle-btn');
+        if (btn) btn.textContent = isDark ? '라이트 모드' : '다크 모드';
       }
 
-      // 캘린더 렌더
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        localStorage.setItem('dash_active_tab_v1', tab);
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.className = active
+            ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
+            : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
+        });
+      }
+
       function renderCalendar() {
-        const grid = document.getElementById('calendar-grid');
-        const title = document.getElementById('cal-month-title');
-        title.textContent = `${state.viewYear}년 ${state.viewMonth + 1}월`;
-        grid.innerHTML = '';
+        const titleEl = document.getElementById('calendar-title');
+        const gridEl = document.getElementById('calendar-grid');
+        if (!titleEl || !gridEl) return;
+
+        titleEl.textContent = `${state.viewYear}년 ${state.viewMonth + 1}월`;
+        gridEl.innerHTML = '';
 
         const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
         const lastDate = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
 
         for (let i = 0; i < firstDay; i++) {
-          const empty = document.createElement('div');
-          empty.className = 'h-16 rounded-xl bg-slate-50/50 dark:bg-zinc-800/20';
-          grid.appendChild(empty);
+          const spacer = document.createElement('div');
+          spacer.className = 'h-16 rounded-xl bg-slate-50/60 dark:bg-zinc-800/30';
+          gridEl.appendChild(spacer);
         }
 
         for (let d = 1; d <= lastDate; d++) {
-          const dateObj = new Date(state.viewYear, state.viewMonth, d);
-          const key = formatDateKey(dateObj);
-          const count = (state.events[key] || []).length;
-          const isSelected = key === state.selectedDate;
-          const isToday = key === todayKey;
+          const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const count = state.events.filter((e) => e.date === dateStr).length;
+          const isSelected = state.selectedDate === dateStr;
+          const isToday = dateStr === todayStr;
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between cursor-pointer ' + (
+          btn.className = [
+            'h-16 rounded-xl p-1.5 flex flex-col items-start justify-between border text-left transition cursor-pointer',
             isSelected
-              ? 'border-blue-600 bg-blue-50 dark:bg-blue-500/15'
-              : 'border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60'
-          );
-          btn.innerHTML = `
-            <span class="text-xs font-semibold ${isToday ? 'text-blue-600 dark:text-blue-400' : ''}">${d}</span>
-            ${count ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-600/10 text-blue-700 dark:text-blue-300 self-start">${count}건</span>` : ''}
-          `;
+              ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50'
+              : 'border-slate-100 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700',
+          ].join(' ');
+
+          const daySpan = document.createElement('span');
+          daySpan.textContent = String(d);
+          daySpan.className = isToday
+            ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold'
+            : 'text-xs font-semibold';
+
+          btn.appendChild(daySpan);
+
+          if (count > 0) {
+            const badge = document.createElement('span');
+            badge.textContent = `일정 ${count}`;
+            badge.className = 'text-[10px] font-medium text-indigo-600 dark:text-indigo-400';
+            btn.appendChild(badge);
+          }
+
           btn.addEventListener('click', () => {
-            state.selectedDate = key;
+            state.selectedDate = dateStr;
             renderCalendar();
-            renderSelectedDateEvents();
+            renderEvents();
           });
-          grid.appendChild(btn);
+
+          gridEl.appendChild(btn);
         }
       }
 
-      document.getElementById('prev-month-btn').addEventListener('click', () => {
-        state.viewMonth--;
-        if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
-        renderCalendar();
-      });
-      document.getElementById('next-month-btn').addEventListener('click', () => {
-        state.viewMonth++;
-        if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
-        renderCalendar();
-      });
-      document.getElementById('today-month-btn').addEventListener('click', () => {
-        state.viewYear = now.getFullYear();
-        state.viewMonth = now.getMonth();
-        state.selectedDate = todayKey;
-        renderCalendar();
-        renderSelectedDateEvents();
-      });
+      function renderEvents() {
+        const titleEl = document.getElementById('selected-date-title');
+        const listEl = document.getElementById('event-list');
+        if (!titleEl || !listEl) return;
 
-      function renderSelectedDateEvents() {
-        document.getElementById('selected-date-title').textContent = `${state.selectedDate} 일정`;
-        const list = document.getElementById('selected-date-events');
-        const items = state.events[state.selectedDate] || [];
-        list.innerHTML = '';
-        if (!items.length) {
-          list.innerHTML = '<li class="text-xs text-slate-400 py-2">등록된 일정이 없습니다.</li>';
-          return;
-        }
-        items.forEach(ev => {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 text-sm';
-          li.innerHTML = `<span><strong>${ev.time || '종일'}</strong> · ${ev.title}</span>`;
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '삭제';
-          del.className = 'text-xs text-rose-500 hover:underline cursor-pointer';
-          del.addEventListener('click', () => {
-            state.events[state.selectedDate] = items.filter(x => x.id !== ev.id);
-            saveEvents();
-            renderCalendar();
-            renderSelectedDateEvents();
-            renderKpis();
-          });
-          li.appendChild(del);
-          list.appendChild(li);
-        });
-      }
+        titleEl.textContent = state.selectedDate;
+        const dayEvents = state.events
+          .filter((e) => e.date === state.selectedDate)
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
 
-      document.getElementById('event-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const titleInput = document.getElementById('event-title');
-        const timeInput = document.getElementById('event-time');
-        const title = titleInput.value.trim();
-        if (!title) return;
-        if (!state.events[state.selectedDate]) state.events[state.selectedDate] = [];
-        state.events[state.selectedDate].push({ id: Date.now(), title, time: timeInput.value.trim() });
-        titleInput.value = '';
-        timeInput.value = '';
-        saveEvents();
-        renderCalendar();
-        renderSelectedDateEvents();
-        renderKpis();
-        showToast('일정을 추가했습니다.', 'success');
-      });
-
-      // 할 일 & 기본 할 일 & 기본업무
-      const defaultTodoInput = document.getElementById('default-todo-input');
-      defaultTodoInput.value = state.defaultTodo;
-      document.getElementById('todo-due').value = todayKey;
-
-      document.getElementById('save-default-todo-btn').addEventListener('click', () => {
-        const text = (defaultTodoInput.value || '').trim() || DEFAULT_TODO_FALLBACK;
-        state.defaultTodo = text;
-        localStorage.setItem(STORAGE_KEYS.defaultTodo, text);
-        showToast('기본 할 일 문구를 저장했습니다.', 'success');
-      });
-
-      document.getElementById('add-default-todo-btn').addEventListener('click', () => {
-        const text = (defaultTodoInput.value || '').trim() || state.defaultTodo || DEFAULT_TODO_FALLBACK;
-        state.defaultTodo = text;
-        localStorage.setItem(STORAGE_KEYS.defaultTodo, text);
-        state.todos.unshift({ id: Date.now(), text, due: todayKey, done: false });
-        saveTodos();
-        renderTodos();
-        renderKpis();
-        showToast('기본 할 일을 목록에 추가했습니다.', 'success');
-      });
-
-      document.getElementById('restore-default-todo-btn')?.addEventListener('click', () => {
-        const text = state.defaultTodo || DEFAULT_TODO_FALLBACK;
-        state.todos.unshift({ id: Date.now(), text, due: todayKey, done: false });
-        saveTodos();
-        renderTodos();
-        renderKpis();
-        showToast('기본 할 일을 복원했습니다.', 'success');
-      });
-
-      document.getElementById('todo-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const input = document.getElementById('todo-input');
-        const dueInput = document.getElementById('todo-due');
-        const text = input.value.trim();
-        if (!text) return;
-        state.todos.unshift({ id: Date.now(), text, due: dueInput.value || todayKey, done: false });
-        input.value = '';
-        saveTodos();
-        renderTodos();
-        renderKpis();
-        showToast('할 일을 추가했습니다.', 'success');
-      });
-
-      function renderTodos() {
-        const list = document.getElementById('todo-list');
-        list.innerHTML = '';
-        if (!state.todos.length) {
-          list.innerHTML = '<li class="text-sm text-slate-400 py-4 text-center">등록된 할 일이 없습니다.</li>';
-          return;
-        }
-        state.todos.forEach(todo => {
-          const li = document.createElement('li');
-          li.className = 'py-3 flex items-center justify-between gap-3';
-
-          const left = document.createElement('label');
-          left.className = 'flex items-center gap-2.5 cursor-pointer flex-1';
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.checked = !!todo.done;
-          cb.addEventListener('change', () => {
-            todo.done = cb.checked;
-            saveTodos();
-            renderTodos();
-            renderKpis();
-          });
-
-          const span = document.createElement('span');
-          span.textContent = todo.text;
-          span.className = 'text-sm ' + (todo.done ? 'line-through text-slate-400' : '');
-
-          const due = document.createElement('span');
-          due.textContent = todo.due || '';
-          due.className = 'text-xs text-slate-400 ml-2';
-
-          left.append(cb, span, due);
-
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '삭제';
-          del.className = 'text-xs text-rose-500 hover:underline cursor-pointer';
-          del.addEventListener('click', () => {
-            state.todos = state.todos.filter(t => t.id !== todo.id);
-            saveTodos();
-            renderTodos();
-            renderKpis();
-          });
-
-          li.append(left, del);
-          list.appendChild(li);
-        });
-      }
-
-      function renderRoutineTodos() {
-        const listEl = document.getElementById('routine-todo-list');
-        if (!listEl) return;
         listEl.innerHTML = '';
-        if (!Array.isArray(state.routineTodos) || state.routineTodos.length === 0) {
-          listEl.innerHTML = '<li class="text-xs text-slate-400 py-1">등록된 기본업무가 없습니다. 위 입력칸에 추가해 보세요.</li>';
+        if (dayEvents.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-4 text-center';
+          empty.textContent = '등록된 일정이 없습니다.';
+          listEl.appendChild(empty);
           return;
         }
-        state.routineTodos.forEach((item, idx) => {
+
+        dayEvents.forEach((ev) => {
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/70 dark:border-zinc-700/60 text-xs sm:text-sm';
+          li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 px-3 py-2';
 
-          const textWrap = document.createElement('div');
-          textWrap.className = 'flex items-start gap-2 min-w-0 flex-1';
+          const left = document.createElement('div');
+          left.className = 'min-w-0';
+          if (ev.time) {
+            const timeEl = document.createElement('span');
+            timeEl.className = 'text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mr-1.5';
+            timeEl.textContent = ev.time;
+            left.appendChild(timeEl);
+          }
+          const titleSpan = document.createElement('span');
+          titleSpan.className = 'text-sm font-medium break-words';
+          titleSpan.textContent = ev.title;
+          left.appendChild(titleSpan);
 
-          const bullet = document.createElement('span');
-          bullet.textContent = '•';
-          bullet.className = 'text-blue-600 dark:text-blue-400 font-bold shrink-0 leading-snug';
-
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.value = item || '';
-          input.placeholder = '기본업무 입력...';
-          input.className = 'w-full bg-transparent focus:outline-none text-xs sm:text-sm';
-          input.addEventListener('input', () => {
-            state.routineTodos[idx] = input.value;
-            saveRoutineTodos();
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer shrink-0';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            state.events = state.events.filter((item) => item.id !== ev.id);
+            saveJson(STORAGE_KEYS.events, state.events);
+            renderCalendar();
+            renderEvents();
           });
 
-          textWrap.append(bullet, input);
-
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '삭제';
-          del.className = 'text-xs text-rose-500 hover:underline shrink-0 cursor-pointer';
-          del.addEventListener('click', () => {
-            state.routineTodos.splice(idx, 1);
-            saveRoutineTodos();
-            renderRoutineTodos();
-          });
-
-          li.append(textWrap, del);
+          li.append(left, delBtn);
           listEl.appendChild(li);
         });
       }
 
-      document.getElementById('add-routine-todo-btn')?.addEventListener('click', () => {
-        state.routineTodos.push('');
-        saveRoutineTodos();
-        renderRoutineTodos();
-        const inputs = document.querySelectorAll('#routine-todo-list input');
-        inputs[inputs.length - 1]?.focus();
-      });
+      function renderRoutines() {
+        const container = document.getElementById('routine-todo-list');
+        if (!container) return;
+        container.innerHTML = '';
 
-      document.getElementById('apply-routine-todos-btn')?.addEventListener('click', () => {
-        const valid = state.routineTodos.map(s => (s || '').trim()).filter(Boolean);
-        if (!valid.length) {
-          showToast('추가할 기본업무가 없습니다.', 'info');
+        state.routines.forEach((text, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800/60 px-3 py-2';
+
+          const bullet = document.createElement('span');
+          bullet.className = 'text-indigo-600 dark:text-indigo-400 font-bold text-sm select-none';
+          bullet.textContent = '•';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = text;
+          input.placeholder = '기본업무 입력';
+          input.className = 'flex-1 bg-transparent text-sm outline-none';
+          input.addEventListener('input', (e) => {
+            state.routines[idx] = e.target.value;
+            saveJson(STORAGE_KEYS.routines, state.routines);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            state.routines.splice(idx, 1);
+            saveJson(STORAGE_KEYS.routines, state.routines);
+            renderRoutines();
+          });
+
+          row.append(bullet, input, delBtn);
+          container.appendChild(row);
+        });
+      }
+
+      function renderTodos() {
+        const listEl = document.getElementById('todo-list');
+        const statsEl = document.getElementById('todo-stats');
+        if (!listEl) return;
+
+        const doneCount = state.todos.filter((t) => t.done).length;
+        if (statsEl) statsEl.textContent = `${doneCount} / ${state.todos.length} 완료`;
+
+        listEl.innerHTML = '';
+        if (state.todos.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'text-xs text-slate-400 dark:text-zinc-500 py-4 text-center';
+          empty.textContent = '할 일이 없습니다.';
+          listEl.appendChild(empty);
           return;
         }
-        valid.forEach(text => {
-          state.todos.unshift({ id: Date.now() + Math.random(), text, due: todayKey, done: false });
-        });
-        saveTodos();
-        renderTodos();
-        renderKpis();
-        showToast(`기본업무 ${valid.length}개를 오늘 할 일에 추가했습니다.`, 'success');
-      });
 
-      // 메일 요약 + Gmail 전체 동기화 + 라벨 일치 + 해당일 요약
-      const clientInput = document.getElementById('gmail-client-id');
-      const geminiInput = document.getElementById('gemini-api-key');
-      const mailTargetDateInput = document.getElementById('mail-target-date');
-      const gmailStatusEl = document.getElementById('gmail-sync-status');
+        state.todos.forEach((todo) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-800/60 px-3.5 py-2.5';
 
-      clientInput.value = localStorage.getItem(STORAGE_KEYS.clientId) || '';
-      geminiInput.value = localStorage.getItem(STORAGE_KEYS.geminiKey) || '';
-      mailTargetDateInput.value = state.selectedDate || todayKey;
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2.5 flex-1 cursor-pointer min-w-0';
 
-      // Gmail 내부 하위 탭 전환 (Gmail / Mail 요약)
-      let activeMailSubtab = 'gmail';
-      function setMailSubtab(subtab) {
-        activeMailSubtab = subtab;
-        document.querySelectorAll('.mail-subtab-btn').forEach(btn => {
-          const active = btn.dataset.mailSubtab === subtab;
-          btn.className = 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ' + (
-            active
-              ? 'bg-white dark:bg-zinc-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-zinc-300'
-          );
-        });
-        document.querySelectorAll('.mail-subtab-panel').forEach(panel => {
-          panel.classList.toggle('hidden', panel.id !== `mail-subtab-${subtab}`);
-        });
-        if (subtab === 'summary') renderDateMailSummaries();
-      }
-      document.querySelectorAll('.mail-subtab-btn').forEach(btn => {
-        btn.addEventListener('click', () => setMailSubtab(btn.dataset.mailSubtab));
-      });
-
-      // Mail 요약 드롭다운 캘린더
-      let summaryCalYear = now.getFullYear();
-      let summaryCalMonth = now.getMonth();
-      const summaryPopover = document.getElementById('summary-calendar-popover');
-      const summaryDateLabel = document.getElementById('summary-selected-date-label');
-
-      function syncSummaryDateLabel() {
-        const val = mailTargetDateInput.value || state.selectedDate || todayKey;
-        mailTargetDateInput.value = val;
-        summaryDateLabel.textContent = `날짜: ${val}`;
-      }
-
-      function renderSummaryCalendar() {
-        const grid = document.getElementById('summary-cal-grid');
-        const title = document.getElementById('summary-cal-title');
-        title.textContent = `${summaryCalYear}년 ${summaryCalMonth + 1}월`;
-        grid.innerHTML = '';
-
-        const firstDay = new Date(summaryCalYear, summaryCalMonth, 1).getDay();
-        const lastDate = new Date(summaryCalYear, summaryCalMonth + 1, 0).getDate();
-        const selected = mailTargetDateInput.value || todayKey;
-
-        for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
-        for (let d = 1; d <= lastDate; d++) {
-          const key = formatDateKey(new Date(summaryCalYear, summaryCalMonth, d));
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = d;
-          btn.className = 'h-8 rounded-lg text-xs cursor-pointer ' + (
-            key === selected
-              ? 'bg-blue-600 text-white font-semibold'
-              : 'hover:bg-slate-100 dark:hover:bg-zinc-800'
-          );
-          btn.addEventListener('click', () => {
-            mailTargetDateInput.value = key;
-            state.selectedDate = key;
-            syncSummaryDateLabel();
-            summaryPopover.classList.add('hidden');
-            renderDateMailSummaries();
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = todo.done;
+          checkbox.className = 'rounded accent-indigo-600 cursor-pointer';
+          checkbox.addEventListener('change', () => {
+            todo.done = checkbox.checked;
+            saveJson(STORAGE_KEYS.todos, state.todos);
+            renderTodos();
           });
-          grid.appendChild(btn);
-        }
-      }
 
-      document.getElementById('summary-calendar-toggle-btn').addEventListener('click', e => {
-        e.stopPropagation();
-        const willOpen = summaryPopover.classList.contains('hidden');
-        if (willOpen) {
-          const [y, m] = (mailTargetDateInput.value || todayKey).split('-').map(Number);
-          summaryCalYear = y || now.getFullYear();
-          summaryCalMonth = (m || (now.getMonth() + 1)) - 1;
-          renderSummaryCalendar();
-        }
-        summaryPopover.classList.toggle('hidden');
-      });
-      document.getElementById('summary-cal-prev').addEventListener('click', e => {
-        e.stopPropagation();
-        summaryCalMonth--;
-        if (summaryCalMonth < 0) { summaryCalMonth = 11; summaryCalYear--; }
-        renderSummaryCalendar();
-      });
-      document.getElementById('summary-cal-next').addEventListener('click', e => {
-        e.stopPropagation();
-        summaryCalMonth++;
-        if (summaryCalMonth > 11) { summaryCalMonth = 0; summaryCalYear++; }
-        renderSummaryCalendar();
-      });
-      document.addEventListener('click', e => {
-        if (!summaryPopover.contains(e.target) && e.target.id !== 'summary-calendar-toggle-btn') {
-          summaryPopover.classList.add('hidden');
-        }
-      });
+          const span = document.createElement('span');
+          span.textContent = todo.text;
+          span.className = todo.done
+            ? 'text-sm line-through text-slate-400 dark:text-zinc-500 break-words'
+            : 'text-sm break-words';
 
-      clientInput.addEventListener('change', () => localStorage.setItem(STORAGE_KEYS.clientId, clientInput.value.trim()));
-      geminiInput.addEventListener('change', () => localStorage.setItem(STORAGE_KEYS.geminiKey, geminiInput.value.trim()));
+          label.append(checkbox, span);
 
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
-      }
-
-      function saveGmailLabels() {
-        localStorage.setItem('work_cal_gmail_labels_v1', JSON.stringify(state.gmailLabels));
-      }
-
-      function getLabelName(labelId) {
-        const found = state.gmailLabels.find(l => l.id === labelId);
-        return found ? found.name : labelId;
-      }
-
-      function renderLabelControls() {
-        const filterWrap = document.getElementById('mail-label-filters');
-        if (!filterWrap) return;
-
-        const labels = [{ id: 'ALL', name: '전체' }, ...state.gmailLabels];
-        filterWrap.innerHTML = '';
-        labels.forEach(lbl => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          const active = state.selectedLabelId === lbl.id;
-          btn.textContent = lbl.name;
-          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer ' + (
-            active
-              ? 'bg-blue-600 text-white'
-              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700'
-          );
-          btn.addEventListener('click', () => {
-            state.selectedLabelId = lbl.id;
-            renderLabelControls();
-            renderMails();
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-xs text-slate-400 hover:text-rose-500 cursor-pointer shrink-0';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            state.todos = state.todos.filter((t) => t.id !== todo.id);
+            saveJson(STORAGE_KEYS.todos, state.todos);
+            renderTodos();
           });
-          filterWrap.appendChild(btn);
+
+          li.append(label, delBtn);
+          listEl.appendChild(li);
         });
+      }
+
+      // Gmail API 헬퍼 및 렌더링
+      const SYSTEM_LABEL_NAMES = {
+        INBOX: '받은편지함',
+        STARRED: '별표편지함',
+        SENT: '보낸편지함',
+        DRAFT: '임시보관함',
+        TRASH: '휴지통',
+        SPAM: '스팸함',
+        IMPORTANT: '중요',
+        CATEGORY_PERSONAL: '개인',
+        CATEGORY_SOCIAL: '소셜',
+        CATEGORY_PROMOTIONS: '프로모션',
+        CATEGORY_UPDATES: '업데이트',
+        CATEGORY_FORUMS: '포럼',
+      };
+
+      function formatLabelName(label) {
+        return SYSTEM_LABEL_NAMES[label.id] || label.name || label.id;
       }
 
       function decodeBase64Url(data) {
         if (!data) return '';
-        const norm = data.replace(/-/g, '+').replace(/_/g, '/');
-        const pad = norm.length % 4 === 0 ? '' : '='.repeat(4 - (norm.length % 4));
-        const bin = atob(norm + pad);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        return new TextDecoder('utf-8').decode(bytes);
+        try {
+          const normalized = data.replace(/-/g, '+').replace(/_/g, '/');
+          const binary = atob(normalized);
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new TextDecoder('utf-8').decode(bytes);
+        } catch (err) {
+          return '';
+        }
       }
 
-      function extractBody(payload) {
+      function extractBodyText(payload) {
         if (!payload) return '';
-        if (payload.body?.data) {
-          return decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        if (payload.body && payload.body.data) {
+          const raw = decodeBase64Url(payload.body.data);
+          if ((payload.mimeType || '').includes('html')) {
+            const doc = new DOMParser().parseFromString(raw, 'text/html');
+            return (doc.body.textContent || '').trim();
+          }
+          return raw.trim();
         }
         if (Array.isArray(payload.parts)) {
-          const plain = payload.parts.find(p => p.mimeType === 'text/plain' && p.body?.data);
-          if (plain) return decodeBase64Url(plain.body.data).trim();
+          const plainPart = payload.parts.find((p) => p.mimeType === 'text/plain');
+          if (plainPart) return extractBodyText(plainPart);
           for (const part of payload.parts) {
-            const text = extractBody(part);
-            if (text) return text;
+            const extracted = extractBodyText(part);
+            if (extracted) return extracted;
           }
         }
         return '';
       }
 
-      function requestGmailToken() {
+      function getHeader(headers, name) {
+        const found = (headers || []).find((h) => (h.name || '').toLowerCase() === name.toLowerCase());
+        return found ? found.value : '';
+      }
+
+      function requestGmailToken(clientId) {
         return new Promise((resolve, reject) => {
-          const clientId = (clientInput.value || '').trim();
-          if (!clientId) {
-            reject(new Error('Gmail Client ID를 먼저 입력하세요.'));
-            return;
-          }
-          if (!window.google?.accounts?.oauth2) {
+          if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
             reject(new Error('Google 로그인 스크립트가 아직 로드되지 않았습니다.'));
             return;
           }
           const tokenClient = window.google.accounts.oauth2.initTokenClient({
             client_id: clientId,
             scope: 'https://www.googleapis.com/auth/gmail.readonly',
-            callback: resp => {
-              if (resp?.error) {
-                reject(new Error(resp.error_description || resp.error));
-                return;
+            callback: (resp) => {
+              if (resp && resp.access_token) {
+                state.gmail.accessToken = resp.access_token;
+                resolve(resp.access_token);
+              } else {
+                reject(new Error(resp?.error || 'Gmail 인증이 취소되었습니다.'));
               }
-              state.gmailAccessToken = resp.access_token;
-              resolve(resp.access_token);
-            }
+            },
           });
-          tokenClient.requestAccessToken({ prompt: state.gmailAccessToken ? '' : 'consent' });
+          tokenClient.requestAccessToken({ prompt: state.gmail.accessToken ? '' : 'consent' });
         });
       }
 
-      async function gmailFetchJson(path, token) {
+      async function gmailFetchJson(path) {
         const res = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/${path}`, {
-          headers: { Authorization: `Bearer ${token}` }
+          headers: { Authorization: `Bearer ${state.gmail.accessToken}` },
         });
-        if (!res.ok) throw new Error(`Gmail API 오류 (${res.status})`);
+        if (!res.ok) {
+          throw new Error(`Gmail API 오류 (${res.status})`);
+        }
         return res.json();
       }
 
-      async function fetchAllGmailLabels(token) {
-        const data = await gmailFetchJson('labels', token);
+      async function loadGmailLabels() {
+        const data = await gmailFetchJson('labels');
         const labels = Array.isArray(data.labels) ? data.labels : [];
-        state.gmailLabels = labels
-          .map(l => ({ id: l.id, name: l.name }))
-          .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-        if (!state.gmailLabels.length) state.gmailLabels = [{ id: 'INBOX', name: 'INBOX' }];
-        saveGmailLabels();
-        renderLabelControls();
-      }
-
-      async function fetchAllGmailMessages(token) {
-        const ids = [];
-        let pageToken = '';
-        do {
-          const q = new URLSearchParams({ maxResults: '100' });
-          if (pageToken) q.set('pageToken', pageToken);
-          const listData = await gmailFetchJson(`messages?${q.toString()}`, token);
-          (listData.messages || []).forEach(m => ids.push(m.id));
-          pageToken = listData.nextPageToken || '';
-        } while (pageToken && ids.length < 500);
-
-        const fetched = [];
-        const batchSize = 15;
-        for (let i = 0; i < ids.length; i += batchSize) {
-          const chunk = ids.slice(i, i + batchSize);
-          const details = await Promise.all(
-            chunk.map(id => gmailFetchJson(`messages/${id}?format=full`, token).catch(() => null))
-          );
-          details.forEach(msg => {
-            if (!msg) return;
-            const headers = msg.payload?.headers || [];
-            const subject = headers.find(h => h.name.toLowerCase() === 'subject')?.value || '(제목 없음)';
-            const sender = headers.find(h => h.name.toLowerCase() === 'from')?.value || '발신자 미상';
-            const dateStr = headers.find(h => h.name.toLowerCase() === 'date')?.value || '';
-            const parsedDate = dateStr ? new Date(dateStr) : new Date(Number(msg.internalDate || Date.now()));
-            const dateKey = Number.isNaN(parsedDate.getTime()) ? todayKey : formatDateKey(parsedDate);
-            const body = extractBody(msg.payload) || msg.snippet || '';
-            const labelIds = Array.isArray(msg.labelIds) && msg.labelIds.length ? msg.labelIds : ['INBOX'];
-
-            fetched.push({
-              id: `gmail_${msg.id}`,
-              subject,
-              sender,
-              body,
-              summary: summarizeLocally(body),
-              dateKey,
-              labelIds,
-              summarized: false
-            });
-          });
-        }
-
-        const existingSummaryMap = new Map(
-          state.mails.filter(m => m.summarized).map(m => [m.id, m.summary])
-        );
-        fetched.forEach(m => {
-          if (existingSummaryMap.has(m.id)) {
-            m.summary = existingSummaryMap.get(m.id);
-            m.summarized = true;
+        const preferredOrder = ['INBOX', 'STARRED', 'SENT', 'DRAFT', 'TRASH'];
+        labels.sort((a, b) => {
+          const ia = preferredOrder.indexOf(a.id);
+          const ib = preferredOrder.indexOf(b.id);
+          if (ia !== -1 || ib !== -1) {
+            return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
           }
+          return formatLabelName(a).localeCompare(formatLabelName(b), 'ko');
         });
-
-        const manualMails = state.mails.filter(m => !String(m.id).startsWith('gmail_'));
-        state.mails = [...fetched, ...manualMails].sort((a, b) => (b.dateKey || '').localeCompare(a.dateKey || ''));
-
-        // 불러온 메일 중 아직 AI 요약이 안 된 항목은 자동으로 요약 (Gemini 키가 있으면 최대 15건 AI 요약, 없으면 로컬 요약)
-        const key = (geminiInput.value || '').trim();
-        if (key) {
-          const unsummarized = state.mails.filter(m => !m.summarized).slice(0, 15);
-          for (const mail of unsummarized) {
-            mail.summary = await generateSummary(mail.subject, mail.body || mail.summary);
-            mail.summarized = true;
-          }
-        }
-
-        saveMails();
-        renderMails();
-        renderDateMailSummaries();
-        renderKpis();
+        state.gmail.labels = labels;
+        renderGmailLabels();
       }
 
-      async function generateSummary(subject, body) {
-        let summary = summarizeLocally(body);
-        const key = (geminiInput.value || '').trim();
-        if (!key) return summary;
+      async function loadGmailMessages(labelId = state.gmail.selectedLabelId) {
+        state.gmail.selectedLabelId = labelId;
+        state.gmail.loading = true;
+        renderGmailLabels();
+        renderGmailMessages();
+
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `다음 메일을 한국어로 2~3줄 핵심 요약하고 해야 할 일을 짚어주세요.\n제목: ${subject}\n본문: ${body.slice(0, 4000)}` }] }]
+          const query = new URLSearchParams({ maxResults: '25' });
+          if (labelId) query.set('labelIds', labelId);
+          const listData = await gmailFetchJson(`messages?${query.toString()}`);
+          const refs = Array.isArray(listData.messages) ? listData.messages : [];
+
+          const details = await Promise.all(
+            refs.map(async (ref) => {
+              const msg = await gmailFetchJson(`messages/${ref.id}?format=full`);
+              const headers = msg.payload?.headers || [];
+              return {
+                id: msg.id,
+                threadId: msg.threadId,
+                subject: getHeader(headers, 'Subject') || '(제목 없음)',
+                from: getHeader(headers, 'From') || '(발신자 없음)',
+                date: getHeader(headers, 'Date') || '',
+                snippet: msg.snippet || '',
+                unread: Array.isArray(msg.labelIds) && msg.labelIds.includes('UNREAD'),
+                body: extractBodyText(msg.payload) || msg.snippet || '',
+              };
             })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            if (aiText) summary = aiText;
-          }
-        } catch (_) {}
-        return summary;
+          );
+
+          state.gmail.messages = details;
+          state.gmail.selectedMessageId = details[0]?.id || null;
+        } catch (err) {
+          showToast(err.message || '메일을 불러오지 못했습니다.');
+        } finally {
+          state.gmail.loading = false;
+          renderGmailMessages();
+          renderGmailReader();
+        }
       }
 
-      document.getElementById('fetch-gmail-btn').addEventListener('click', async () => {
-        try {
-          gmailStatusEl.textContent = 'Gmail 인증 및 동기화 중...';
-          const token = await requestGmailToken();
-          await fetchAllGmailLabels(token);
-          await fetchAllGmailMessages(token);
-          gmailStatusEl.textContent = `동기화 완료 (${state.mails.length}건)`;
-          showToast('Gmail 전체 메일과 라벨을 불러왔습니다.', 'success');
-        } catch (err) {
-          gmailStatusEl.textContent = '동기화 실패';
-          showToast(err.message || 'Gmail 불러오기에 실패했습니다.', 'error');
-        }
-      });
-
-      document.getElementById('summarize-date-mails-btn').addEventListener('click', async () => {
-        const targetDate = mailTargetDateInput.value || state.selectedDate || todayKey;
-        let targets = state.mails.filter(m => (m.dateKey || todayKey) === targetDate);
-
-        if (!targets.length && (clientInput.value || '').trim()) {
-          try {
-            gmailStatusEl.textContent = `${targetDate} 메일 조회 중...`;
-            const token = await requestGmailToken();
-            await fetchAllGmailLabels(token);
-            await fetchAllGmailMessages(token);
-            targets = state.mails.filter(m => (m.dateKey || todayKey) === targetDate);
-          } catch (err) {
-            showToast(err.message || 'Gmail 조회에 실패했습니다.', 'error');
-          }
-        }
-
-        if (!targets.length) {
-          showToast(`${targetDate} 날짜의 메일이 없습니다.`, 'info');
-          return;
-        }
-
-        gmailStatusEl.textContent = `${targetDate} 메일 ${targets.length}건 요약 중...`;
-        for (const mail of targets) {
-          mail.summary = await generateSummary(mail.subject, mail.body || mail.summary);
-          mail.summarized = true;
-        }
-        saveMails();
-        renderMails();
-        gmailStatusEl.textContent = `${targetDate} 요약 완료`;
-        renderDateMailSummaries();
-        showToast(`${targetDate} 메일 ${targets.length}건을 요약했습니다.`, 'success');
-      });
-
-      function renderDateMailSummaries() {
-        const container = document.getElementById('date-mail-summary-list');
+      function renderGmailLabels() {
+        const container = document.getElementById('gmail-label-list');
+        const titleEl = document.getElementById('gmail-current-label-title');
         if (!container) return;
-        const targetDate = mailTargetDateInput.value || state.selectedDate || todayKey;
-        const targets = state.mails.filter(m => (m.dateKey || todayKey) === targetDate);
+
+        const currentLabel = state.gmail.labels.find((l) => l.id === state.gmail.selectedLabelId);
+        if (titleEl) {
+          titleEl.textContent = currentLabel ? formatLabelName(currentLabel) : state.gmail.selectedLabelId;
+        }
+
+        if (state.gmail.labels.length === 0) return;
         container.innerHTML = '';
 
-        if (!targets.length) {
-          container.innerHTML = `<p class="text-sm text-slate-400">${escapeHtml(targetDate)} 날짜의 메일이 없습니다. '불러오기'를 눌러 Gmail에서 가져오세요.</p>`;
-          return;
-        }
+        state.gmail.labels.forEach((label) => {
+          const active = label.id === state.gmail.selectedLabelId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = [
+            'w-full flex items-center justify-between px-3 py-2 rounded-r-full text-xs transition cursor-pointer text-left',
+            active
+              ? 'bg-[#d3e3fd] dark:bg-indigo-950/80 text-[#041e49] dark:text-indigo-200 font-bold'
+              : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-200/70 dark:hover:bg-zinc-800',
+          ].join(' ');
 
-        targets.forEach(m => {
-          const labels = (m.labelIds || ['INBOX']).map(id => getLabelName(id));
-          const card = document.createElement('article');
-          card.className = 'p-4 rounded-xl border border-slate-200 dark:border-zinc-800 space-y-2';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-sm">${escapeHtml(m.subject)}</h3>
-              <span class="text-xs text-slate-400">${escapeHtml(m.dateKey || targetDate)} · ${escapeHtml(m.sender || '발신자 미상')}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${labels.map(name => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">${escapeHtml(name)}</span>`).join('')}
-            </div>
-            <p class="text-sm text-slate-600 dark:text-zinc-300 whitespace-pre-line">${escapeHtml(m.summary)}</p>
-          `;
-          container.appendChild(card);
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'truncate';
+          nameSpan.textContent = formatLabelName(label);
+          btn.appendChild(nameSpan);
+
+          if (typeof label.messagesUnread === 'number' && label.messagesUnread > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'ml-2 text-[11px] font-semibold';
+            badge.textContent = String(label.messagesUnread);
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener('click', () => {
+            if (!state.gmail.accessToken) return;
+            loadGmailMessages(label.id);
+          });
+          container.appendChild(btn);
         });
       }
 
-      function summarizeLocally(body) {
-        const clean = String(body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-        const sentences = clean.split(/(?<=[.!?다요])\s+/).filter(Boolean);
-        return sentences.slice(0, 2).join(' ') || clean.slice(0, 140);
-      }
+      function renderGmailMessages() {
+        const listEl = document.getElementById('gmail-message-list');
+        const countEl = document.getElementById('gmail-message-count');
+        if (!listEl) return;
 
-      function renderMails() {
-        const list = document.getElementById('mail-list');
-        list.innerHTML = '';
+        const q = (state.gmail.searchQuery || '').trim().toLowerCase();
+        const filtered = state.gmail.messages.filter((m) => {
+          if (!q) return true;
+          return (
+            m.subject.toLowerCase().includes(q) ||
+            m.from.toLowerCase().includes(q) ||
+            m.snippet.toLowerCase().includes(q)
+          );
+        });
 
-        const filtered = state.selectedLabelId === 'ALL'
-          ? state.mails
-          : state.mails.filter(m => (m.labelIds || ['INBOX']).includes(state.selectedLabelId));
+        if (countEl) countEl.textContent = filtered.length ? `${filtered.length}통` : '';
+        listEl.innerHTML = '';
 
-        if (!filtered.length) {
-          list.innerHTML = '<p class="text-sm text-slate-400">표시할 메일 요약이 없습니다.</p>';
+        if (state.gmail.loading) {
+          const li = document.createElement('li');
+          li.className = 'p-6 text-center text-xs text-slate-400 dark:text-zinc-500';
+          li.textContent = 'Gmail 메일을 불러오는 중...';
+          listEl.appendChild(li);
           return;
         }
 
-        filtered.forEach(m => {
-          const labels = (m.labelIds || ['INBOX']).map(id => getLabelName(id));
-          const card = document.createElement('article');
-          card.className = 'p-4 rounded-xl border border-slate-200 dark:border-zinc-800 space-y-2';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-sm">${escapeHtml(m.subject)}</h3>
-              <span class="text-xs text-slate-400">${escapeHtml(m.dateKey || todayKey)} · ${escapeHtml(m.sender || '발신자 미상')}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${labels.map(name => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300">${escapeHtml(name)}</span>`).join('')}
-            </div>
-            <p class="text-sm text-slate-600 dark:text-zinc-300 whitespace-pre-line">${escapeHtml(m.summary)}</p>
-          `;
-          list.appendChild(card);
+        if (filtered.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'p-6 text-center text-xs text-slate-400 dark:text-zinc-500';
+          li.textContent = state.gmail.accessToken ? '표시할 메일이 없습니다.' : '상단에 Gmail Client ID를 입력하고 연결해 주세요.';
+          listEl.appendChild(li);
+          return;
+        }
+
+        filtered.forEach((msg) => {
+          const selected = msg.id === state.gmail.selectedMessageId;
+          const li = document.createElement('li');
+          li.className = [
+            'p-3.5 cursor-pointer transition',
+            selected ? 'bg-indigo-50/80 dark:bg-indigo-950/40' : 'hover:bg-slate-50 dark:hover:bg-zinc-800/60',
+            msg.unread ? 'bg-white dark:bg-zinc-900' : 'bg-slate-50/40 dark:bg-zinc-900/50',
+          ].join(' ');
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2 text-xs';
+          const fromEl = document.createElement('span');
+          fromEl.className = msg.unread ? 'font-bold truncate' : 'font-medium text-slate-600 dark:text-zinc-300 truncate';
+          fromEl.textContent = msg.from;
+          const dateEl = document.createElement('span');
+          dateEl.className = 'text-[11px] text-slate-400 shrink-0';
+          dateEl.textContent = msg.date ? msg.date.slice(0, 16) : '';
+          top.append(fromEl, dateEl);
+
+          const subj = document.createElement('p');
+          subj.className = msg.unread ? 'text-xs font-bold mt-1 truncate' : 'text-xs text-slate-700 dark:text-zinc-200 mt-1 truncate';
+          subj.textContent = msg.subject;
+
+          const snip = document.createElement('p');
+          snip.className = 'text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 line-clamp-1';
+          snip.textContent = msg.snippet;
+
+          li.append(top, subj, snip);
+          li.addEventListener('click', () => {
+            state.gmail.selectedMessageId = msg.id;
+            renderGmailMessages();
+            renderGmailReader();
+          });
+          listEl.appendChild(li);
         });
       }
+
+      function renderGmailReader() {
+        const reader = document.getElementById('gmail-reader');
+        if (!reader) return;
+
+        const msg = state.gmail.messages.find((m) => m.id === state.gmail.selectedMessageId);
+        reader.innerHTML = '';
+
+        if (!msg) {
+          reader.innerHTML = '<p class="text-xs text-slate-400 dark:text-zinc-500 text-center py-16">메일을 선택하면 본문이 표시됩니다.</p>';
+          return;
+        }
+
+        const h3 = document.createElement('h3');
+        h3.className = 'text-base font-bold leading-snug';
+        h3.textContent = msg.subject;
+
+        const meta = document.createElement('div');
+        meta.className = 'mt-2 pb-3 border-b border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 space-y-0.5';
+        const fromP = document.createElement('p');
+        fromP.textContent = `보낸사람: ${msg.from}`;
+        const dateP = document.createElement('p');
+        dateP.textContent = `날짜: ${msg.date}`;
+        meta.append(fromP, dateP);
+
+        const body = document.createElement('div');
+        body.className = 'mt-4 text-xs leading-relaxed whitespace-pre-wrap break-words text-slate-700 dark:text-zinc-200';
+        body.textContent = msg.body;
+
+        reader.append(h3, meta, body);
+      }
+
+      // 이벤트 바인딩
+      document.getElementById('today-label').textContent = `오늘: ${todayStr}`;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      document.getElementById('prev-month-btn')?.addEventListener('click', () => {
+        state.viewMonth -= 1;
+        if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
+        renderCalendar();
+      });
+
+      document.getElementById('next-month-btn')?.addEventListener('click', () => {
+        state.viewMonth += 1;
+        if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+        renderCalendar();
+      });
+
+      document.getElementById('today-month-btn')?.addEventListener('click', () => {
+        state.viewYear = today.getFullYear();
+        state.viewMonth = today.getMonth();
+        state.selectedDate = todayStr;
+        renderCalendar();
+        renderEvents();
+      });
+
+      document.getElementById('event-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('event-title');
+        const timeInput = document.getElementById('event-time');
+        const title = titleInput?.value.trim();
+        if (!title) return;
+
+        state.events.push({
+          id: `ev-${Date.now()}`,
+          date: state.selectedDate,
+          time: timeInput?.value || '',
+          title,
+        });
+        saveJson(STORAGE_KEYS.events, state.events);
+        titleInput.value = '';
+        renderCalendar();
+        renderEvents();
+        showToast('일정이 추가되었습니다.');
+      });
+
+      document.getElementById('add-routine-todo-btn')?.addEventListener('click', () => {
+        state.routines.push('');
+        saveJson(STORAGE_KEYS.routines, state.routines);
+        renderRoutines();
+        const inputs = document.querySelectorAll('#routine-todo-list input[type="text"]');
+        inputs[inputs.length - 1]?.focus();
+      });
+
+      document.getElementById('apply-routine-todos-btn')?.addEventListener('click', () => {
+        const valid = state.routines.map((r) => r.trim()).filter(Boolean);
+        if (valid.length === 0) {
+          showToast('반영할 기본업무가 없습니다.');
+          return;
+        }
+        valid.forEach((text) => {
+          state.todos.unshift({ id: `td-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text, done: false });
+        });
+        saveJson(STORAGE_KEYS.todos, state.todos);
+        renderTodos();
+        showToast(`기본업무 ${valid.length}개를 오늘 할 일에 반영했습니다.`);
+      });
+
+      document.getElementById('todo-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('todo-input');
+        const text = input?.value.trim();
+        if (!text) return;
+        state.todos.unshift({ id: `td-${Date.now()}`, text, done: false });
+        saveJson(STORAGE_KEYS.todos, state.todos);
+        input.value = '';
+        renderTodos();
+      });
+
+      const clientIdInput = document.getElementById('gmail-client-id');
+      if (clientIdInput) {
+        clientIdInput.value = state.gmail.clientId;
+        clientIdInput.addEventListener('change', (e) => {
+          state.gmail.clientId = e.target.value.trim();
+          localStorage.setItem(STORAGE_KEYS.gmailClientId, state.gmail.clientId);
+        });
+      }
+
+      async function handleGmailConnect() {
+        const clientId = (document.getElementById('gmail-client-id')?.value || '').trim();
+        if (!clientId) {
+          showToast('Gmail OAuth Client ID를 먼저 입력해 주세요.');
+          return;
+        }
+        state.gmail.clientId = clientId;
+        localStorage.setItem(STORAGE_KEYS.gmailClientId, clientId);
+
+        try {
+          await requestGmailToken(clientId);
+          const statusEl = document.getElementById('gmail-account-status');
+          if (statusEl) statusEl.textContent = '연결됨';
+          await loadGmailLabels();
+          await loadGmailMessages('INBOX');
+          showToast('Gmail이 연결되었습니다.');
+        } catch (err) {
+          showToast(err.message || 'Gmail 연결에 실패했습니다.');
+        }
+      }
+
+      document.getElementById('gmail-connect-btn')?.addEventListener('click', handleGmailConnect);
+      document.getElementById('gmail-refresh-btn')?.addEventListener('click', async () => {
+        if (!state.gmail.accessToken) {
+          await handleGmailConnect();
+          return;
+        }
+        await loadGmailLabels();
+        await loadGmailMessages(state.gmail.selectedLabelId);
+      });
+
+      document.getElementById('gmail-search-input')?.addEventListener('input', (e) => {
+        state.gmail.searchQuery = e.target.value;
+        renderGmailMessages();
+      });
 
       // 초기 렌더
-      syncSummaryDateLabel();
-      setMailSubtab(activeMailSubtab);
-      renderLabelControls();
+      applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+      setActiveTab(state.activeTab);
       renderCalendar();
-      renderSelectedDateEvents();
-      renderRoutineTodos();
+      renderEvents();
+      renderRoutines();
       renderTodos();
-      renderMails();
-      renderDateMailSummaries();
-      renderKpis();
     })();
   </script>
 </body>
