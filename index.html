@@ -48,51 +48,70 @@
 
     <!-- 0. 대시보드 탭 (탭별 기한 임박/주요 알림 요약) -->
     <section id="tab-dashboard" class="tab-panel hidden space-y-6">
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 sm:p-7 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-zinc-800 pb-4">
           <div>
-            <h2 class="text-base font-bold">알림 대시보드</h2>
-            <p class="text-xs text-slate-500 dark:text-zinc-400">캘린더·할 일·Mail 탭에서 기한이 다가오거나 확인이 필요한 항목을 모았습니다.</p>
+            <h2 class="text-lg sm:text-xl font-bold">알림 대시보드</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">캘린더·할 일·안전 KPI·Mail 탭에서 기한이 다가오거나 확인이 필요한 항목을 모았습니다.</p>
           </div>
-          <span id="dashboard-alert-summary" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"></span>
+          <span id="dashboard-alert-summary" class="px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"></span>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 상단 요약 KPI 스트립 -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/40 p-4">
+            <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">7일 이내 일정</p>
+            <p id="dash-stat-calendar" class="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400">0건</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/40 p-4">
+            <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">미완료 할 일</p>
+            <p id="dash-stat-todos" class="text-2xl font-bold mt-1 text-indigo-600 dark:text-indigo-400">0건</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/40 p-4">
+            <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">임박 안전 KPI</p>
+            <p id="dash-stat-kpi" class="text-2xl font-bold mt-1 text-rose-600 dark:text-rose-400">0건</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-950/40 p-4">
+            <p class="text-xs font-semibold text-slate-500 dark:text-zinc-400">안읽음 메일</p>
+            <p id="dash-stat-mail" class="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">0통</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- 캘린더 알림 -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-5 min-h-[240px] flex flex-col space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">캘린더 알림</h3>
-              <button type="button" data-jump-tab="calendar" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+              <h3 class="text-base font-bold">캘린더 알림</h3>
+              <button type="button" data-jump-tab="calendar" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
             </div>
-            <ul id="dash-calendar-alerts" class="space-y-2 text-xs"></ul>
+            <ul id="dash-calendar-alerts" class="space-y-3 text-sm flex-1"></ul>
           </div>
 
           <!-- 할 일 알림 -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-5 min-h-[240px] flex flex-col space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">할 일 알림</h3>
-              <button type="button" data-jump-tab="todos" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+              <h3 class="text-base font-bold">할 일 알림</h3>
+              <button type="button" data-jump-tab="todos" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
             </div>
-            <ul id="dash-todo-alerts" class="space-y-2 text-xs"></ul>
+            <ul id="dash-todo-alerts" class="space-y-3 text-sm flex-1"></ul>
           </div>
 
           <!-- 안전 KPI 알림 -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-5 min-h-[240px] flex flex-col space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">안전 KPI 알림</h3>
-              <button type="button" data-jump-tab="kpi" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+              <h3 class="text-base font-bold">안전 KPI 알림</h3>
+              <button type="button" data-jump-tab="kpi" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
             </div>
-            <ul id="dash-kpi-alerts" class="space-y-2 text-xs"></ul>
+            <ul id="dash-kpi-alerts" class="space-y-3 text-sm flex-1"></ul>
           </div>
 
           <!-- Mail 알림 -->
-          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-5 min-h-[240px] flex flex-col space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-sm font-bold">Mail 알림</h3>
-              <button type="button" data-jump-tab="mail" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+              <h3 class="text-base font-bold">Mail 알림</h3>
+              <button type="button" data-jump-tab="mail" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
             </div>
-            <ul id="dash-mail-alerts" class="space-y-2 text-xs"></ul>
+            <ul id="dash-mail-alerts" class="space-y-3 text-sm flex-1"></ul>
           </div>
         </div>
       </div>
@@ -574,12 +593,12 @@
 
       function createAlertRow(text, badgeText, badgeClass) {
         const li = document.createElement('li');
-        li.className = 'rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 flex items-start justify-between gap-2';
+        li.className = 'rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-4 py-3.5 min-h-[56px] flex items-center justify-between gap-3';
         const p = document.createElement('span');
-        p.className = 'text-slate-700 dark:text-zinc-200 leading-snug break-words';
+        p.className = 'text-slate-700 dark:text-zinc-200 leading-relaxed break-words';
         p.textContent = text;
         const badge = document.createElement('span');
-        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${badgeClass}`;
+        badge.className = `px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${badgeClass}`;
         badge.textContent = badgeText;
         li.append(p, badge);
         return li;
@@ -611,6 +630,12 @@
           .filter((ev) => ev.diffEnd >= 0 && ev.diffStart <= 7)
           .sort((a, b) => a.diffStart - b.diffStart);
 
+        const statCalEl = document.getElementById('dash-stat-calendar');
+        const statTodoEl = document.getElementById('dash-stat-todos');
+        const statKpiEl = document.getElementById('dash-stat-kpi');
+        const statMailEl = document.getElementById('dash-stat-mail');
+        if (statCalEl) statCalEl.textContent = `${upcomingEvents.length}건`;
+
         if (upcomingEvents.length === 0) {
           calEl.appendChild(createAlertRow('7일 이내 예정된 일정이 없습니다.', '정상', 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'));
         } else {
@@ -626,6 +651,7 @@
 
         // 2. 할 일: 미완료/기한 지난 할 일만 표시 (안전 KPI는 별도 카드에서 처리)
         const pendingTodos = state.todos.filter((t) => !t.done);
+        if (statTodoEl) statTodoEl.textContent = `${pendingTodos.length}건`;
         pendingTodos.slice(0, 5).forEach((td) => {
           const diff = parseDateDiffDays(td.date || todayStr);
           const isOverdue = diff < 0;
@@ -659,9 +685,11 @@
         if (kpiEl.children.length === 0) {
           kpiEl.appendChild(createAlertRow('임박한 안전 KPI가 없습니다.', '정상', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'));
         }
+        if (statKpiEl) statKpiEl.textContent = `${kpiAlertCount}건`;
 
         // 4. Mail: 연결 상태 / 미확인 메일 / 요약 항목
         const unreadMsgs = (state.gmail.messages || []).filter((m) => m.unread);
+        if (statMailEl) statMailEl.textContent = `${unreadMsgs.length}통`;
         if (!state.gmail.accessToken) {
           mailEl.appendChild(createAlertRow('Gmail이 아직 연결되지 않았습니다.', '미연결', 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'));
         } else if (unreadMsgs.length === 0) {
