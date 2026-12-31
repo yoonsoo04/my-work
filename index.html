@@ -18,7 +18,7 @@
 <body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
   <!-- 상단 헤더 -->
   <header class="sticky top-0 z-20 border-b border-slate-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">D</div>
         <div>
@@ -40,194 +40,167 @@
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
     <!-- 토스트 메시지 -->
     <div id="toast-box" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 px-4 py-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-200"></div>
 
     <!-- 1. 캘린더 탭 -->
     <section id="tab-calendar" class="tab-panel space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- 월간 캘린더 -->
-        <div class="lg:col-span-2 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-4">
+      <!-- 기본은 캘린더만 전체 폭으로 표시, 날짜 클릭 시 팝업으로 일정/할 일 입력 -->
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-3">
             <h2 id="calendar-title" class="text-lg font-bold"></h2>
-            <div class="flex items-center gap-1.5">
-              <button id="prev-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">이전</button>
-              <button id="today-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">오늘</button>
-              <button id="next-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">다음</button>
-            </div>
           </div>
-
-          <div class="grid grid-cols-7 text-center text-[11px] font-semibold text-slate-400 dark:text-zinc-500 mb-2">
-            <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+          <div class="flex items-center gap-1.5">
+            <button id="prev-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">이전</button>
+            <button id="today-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">오늘</button>
+            <button id="next-month-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">다음</button>
           </div>
-          <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
-        <!-- 선택 날짜 일정 -->
-        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm flex flex-col gap-4">
-          <div>
-            <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">선택된 날짜</p>
-            <h3 id="selected-date-title" class="text-base font-bold mt-0.5"></h3>
-          </div>
-
-          <form id="event-form" class="space-y-2.5">
-            <div class="flex gap-1.5">
-              <input id="event-title" type="text" required placeholder="일정 제목을 입력하세요" class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div class="flex gap-2">
-              <input id="event-time" type="time" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-              <button type="submit" class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold py-2 px-3 cursor-pointer">일정 추가</button>
-            </div>
-          </form>
-
-          <ul id="event-list" class="space-y-2 flex-1"></ul>
+        <div class="grid grid-cols-7 text-center text-[11px] font-semibold mb-2">
+          <div class="text-rose-500">일</div>
+          <div class="text-slate-400 dark:text-zinc-500">월</div>
+          <div class="text-slate-400 dark:text-zinc-500">화</div>
+          <div class="text-slate-400 dark:text-zinc-500">수</div>
+          <div class="text-slate-400 dark:text-zinc-500">목</div>
+          <div class="text-slate-400 dark:text-zinc-500">금</div>
+          <div class="text-blue-600 dark:text-blue-400">토</div>
+        </div>
+        <div id="calendar-grid-wrap" class="relative">
+          <div id="calendar-grid" class="space-y-2"></div>
         </div>
       </div>
     </section>
 
     <!-- 2. 할 일 탭 -->
     <section id="tab-todos" class="tab-panel hidden space-y-6">
-      <!-- 기본업무 (최상단 배치, 실시간 인라인 편집 + 추가) -->
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold">기본업무</h2>
-            <p class="text-xs text-slate-500 dark:text-zinc-400">클릭해서 바로 수정하면 자동 저장됩니다.</p>
-          </div>
+          <h2 class="text-base font-bold">기본업무 (루틴)</h2>
           <div class="flex items-center gap-2">
-            <button id="add-routine-todo-btn" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-2 cursor-pointer">
-              + 추가
-            </button>
-            <button id="apply-routine-todos-btn" type="button" class="rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold px-3 py-2 cursor-pointer">
-              오늘 할 일에 반영
-            </button>
+            <button id="add-routine-todo-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">+ 추가</button>
+            <button id="apply-routine-todos-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">오늘 할 일에 반영</button>
           </div>
         </div>
-        <div id="routine-todo-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        <div id="routine-todo-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </div>
 
-      <!-- 일반 할 일 -->
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-sm space-y-4">
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-bold">오늘 할 일</h2>
-          <span id="todo-stats" class="text-xs text-slate-500 dark:text-zinc-400"></span>
+          <h2 class="text-base font-bold">할 일 목록</h2>
+          <span id="todo-stats" class="text-xs font-semibold text-slate-500 dark:text-zinc-400"></span>
         </div>
-
         <form id="todo-form" class="flex gap-2">
-          <input id="todo-input" type="text" required placeholder="할 일을 입력하세요" class="flex-1 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button type="submit" class="rounded-xl bg-slate-900 dark:bg-indigo-600 hover:opacity-90 text-white text-sm font-semibold px-4 py-2 cursor-pointer">등록</button>
+          <input id="todo-input" type="text" placeholder="새 할 일 입력..." class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer shrink-0">추가</button>
         </form>
-
         <ul id="todo-list" class="space-y-2"></ul>
       </div>
     </section>
 
-    <!-- 3. Mail 탭 (Gmail 스타일: 좌측 라벨 + 우측 메일 목록/본문) -->
+    <!-- 3. Mail 탭 -->
     <section id="tab-mail" class="tab-panel hidden space-y-4">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div class="inline-flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl" role="tablist" aria-label="Mail 하위 탭">
-          <button type="button" data-mail-subtab="gmail" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Gmail</button>
-          <button type="button" data-mail-subtab="summary" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Mail 요약</button>
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl">
+            <button type="button" data-mail-subtab="gmail" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Gmail</button>
+            <button type="button" data-mail-subtab="summary" class="mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Mail 요약</button>
+          </div>
+          <span id="gmail-account-status" class="text-xs font-semibold text-slate-500 dark:text-zinc-400">미연결</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="gmail-client-id" type="text" placeholder="Gmail OAuth Client ID (xxxx.apps.googleusercontent.com)" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="flex items-center gap-2">
+            <button id="gmail-connect-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer shrink-0">Gmail 불러오기</button>
+            <button id="gmail-refresh-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer shrink-0">새로고침</button>
+          </div>
         </div>
       </div>
 
-      <div id="mail-subpanel-gmail" class="mail-subpanel space-y-4">
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-wrap items-center gap-2.5">
-        <input
-          id="gmail-client-id"
-          type="text"
-          placeholder="Gmail OAuth Client ID (xxxx.apps.googleusercontent.com)"
-          class="flex-1 min-w-[240px] rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-        <button
-          id="gmail-connect-btn"
-          type="button"
-          class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-        >
-          Gmail 연결 및 불러오기
-        </button>
-        <button
-          id="gmail-refresh-btn"
-          type="button"
-          class="rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold px-3 py-2 cursor-pointer"
-        >
-          새로고침
-        </button>
-        <span id="gmail-account-status" class="text-xs text-slate-500 dark:text-zinc-400">미연결</span>
-      </div>
-
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-[#f6f8fc] dark:bg-zinc-950 overflow-hidden shadow-sm grid grid-cols-1 md:grid-cols-12 min-h-[540px]">
-        <!-- 좌측 Gmail 라벨 사이드바 -->
-        <aside class="md:col-span-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-zinc-800 bg-[#f6f8fc] dark:bg-zinc-900/70 p-3 flex flex-col gap-1">
-          <div class="px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
-            라벨
-          </div>
-          <div id="gmail-label-list" class="space-y-0.5">
-            <p class="px-2.5 py-2 text-xs text-slate-400 dark:text-zinc-500">연결 후 라벨이 표시됩니다.</p>
-          </div>
+      <!-- Gmail 하위 탭 -->
+      <div id="mail-subpanel-gmail" class="mail-subpanel grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <aside class="lg:col-span-3 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 space-y-1">
+          <div id="gmail-label-list" class="space-y-1"></div>
         </aside>
 
-        <!-- 우측 메일 목록 + 선택 메일 본문 -->
-        <div class="md:col-span-9 bg-white dark:bg-zinc-900 flex flex-col">
-          <div class="px-4 py-2.5 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <h2 id="gmail-current-label-title" class="text-sm font-bold">받은편지함</h2>
-              <span id="gmail-message-count" class="text-xs text-slate-400 dark:text-zinc-500"></span>
+        <div class="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden flex flex-col">
+          <div class="p-3 border-b border-slate-200 dark:border-zinc-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="gmail-current-label-title" class="text-xs font-bold">받은편지함</h2>
+              <span id="gmail-message-count" class="text-[11px] text-slate-500 dark:text-zinc-400"></span>
             </div>
-            <input
-              id="gmail-search-input"
-              type="search"
-              placeholder="메일 검색 (제목, 발신자, 내용)"
-              class="w-full sm:w-64 rounded-full border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3.5 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+            <input id="gmail-search-input" type="text" placeholder="메일 검색..." class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 flex-1 min-h-0">
-            <!-- 메일 리스트 -->
-            <ul id="gmail-message-list" class="lg:col-span-6 divide-y divide-slate-100 dark:divide-zinc-800 overflow-y-auto max-h-[480px]">
-              <li class="p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
-                상단에 Gmail Client ID를 입력하고 연결해 주세요.
-              </li>
-            </ul>
-
-            <!-- 선택 메일 본문 뷰어 -->
-            <article id="gmail-reader" class="lg:col-span-6 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-zinc-800 p-5 overflow-y-auto max-h-[480px] bg-slate-50/40 dark:bg-zinc-950/30">
-              <p class="text-xs text-slate-400 dark:text-zinc-500 text-center py-16">
-                메일을 선택하면 본문이 표시됩니다.
-              </p>
-            </article>
-          </div>
+          <ul id="gmail-message-list" class="divide-y divide-slate-100 dark:divide-zinc-800 max-h-[540px] overflow-y-auto"></ul>
         </div>
-      </div>
+
+        <article class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-5 min-h-[360px] max-h-[620px] overflow-y-auto">
+          <div id="gmail-reader"></div>
+        </article>
       </div>
 
+      <!-- Mail 요약 하위 탭 -->
       <div id="mail-subpanel-summary" class="mail-subpanel hidden space-y-4">
-        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm flex flex-wrap items-center gap-2.5">
-          <label for="mail-summary-date" class="text-xs font-semibold text-slate-600 dark:text-zinc-300">날짜 선택</label>
-          <input
-            id="mail-summary-date"
-            type="date"
-            class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-800 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <button
-            id="mail-summary-load-btn"
-            type="button"
-            class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 cursor-pointer"
-          >
-            불러오기
-          </button>
-          <span id="mail-summary-status" class="text-xs text-slate-500 dark:text-zinc-400"></span>
-        </div>
-
-        <div id="mail-summary-list" class="space-y-3">
-          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 text-center text-xs text-slate-400 dark:text-zinc-500">
-            날짜를 선택한 뒤 불러오기를 누르면 해당 일자의 메일을 요약합니다.
+        <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="mail-summary-date" class="text-xs font-semibold">날짜 선택</label>
+            <input id="mail-summary-date" type="date" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="mail-summary-load-btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">불러오기</button>
           </div>
+          <span id="mail-summary-status" class="text-xs font-semibold text-slate-500 dark:text-zinc-400"></span>
         </div>
+        <div id="mail-summary-list" class="space-y-3"></div>
       </div>
     </section>
   </main>
+
+  <!-- 날짜 클릭 팝업 모달 -->
+  <div id="date-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-100 dark:border-zinc-800 pb-3">
+        <div class="flex items-center gap-2">
+          <h2 id="modal-date-title" class="text-base font-bold"></h2>
+          <span id="modal-holiday-label" class="text-xs font-semibold text-rose-600 dark:text-rose-400"></span>
+        </div>
+        <button id="close-date-modal-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">닫기</button>
+      </div>
+
+      <form id="event-form" class="space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label for="event-start-date" class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">시작일</label>
+            <input id="event-start-date" type="date" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="event-end-date" class="block text-[11px] font-semibold text-slate-500 dark:text-zinc-400 mb-1">종료일</label>
+            <input id="event-end-date" type="date" class="w-full rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="event-time" type="time" class="rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          <input id="event-title" type="text" placeholder="일정 내용 입력..." class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer shrink-0">일정추가</button>
+        </div>
+      </form>
+
+      <div class="space-y-2">
+        <h3 class="text-xs font-bold text-slate-600 dark:text-zinc-300">등록된 일정</h3>
+        <ul id="event-list" class="space-y-1.5"></ul>
+      </div>
+
+      <div class="space-y-2 pt-2 border-t border-slate-100 dark:border-zinc-800">
+        <h3 class="text-xs font-bold text-slate-600 dark:text-zinc-300">이 날짜 할 일</h3>
+        <form id="modal-todo-form" class="flex gap-2">
+          <input id="modal-todo-input" type="text" placeholder="이 날짜 할 일 추가..." class="flex-1 min-w-0 rounded-xl border border-slate-200 dark:border-zinc-700 bg-transparent px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer shrink-0">추가</button>
+        </form>
+        <ul id="modal-todo-list" class="space-y-1.5"></ul>
+      </div>
+    </div>
+  </div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script>
@@ -250,17 +223,37 @@
       };
       const todayStr = toDateStr(today);
 
+      // 한국 주요 공휴일(양력 고정 + 2025~2027 음력/대체공휴일 반영)
+      const KR_HOLIDAYS = {
+        '2025-01-01': '신정', '2025-01-28': '설날 연휴', '2025-01-29': '설날', '2025-01-30': '설날 연휴',
+        '2025-03-01': '삼일절', '2025-03-03': '대체공휴일', '2025-05-05': '어린이날·부처님오신날', '2025-05-06': '대체공휴일',
+        '2025-06-06': '현충일', '2025-08-15': '광복절', '2025-10-03': '개천절', '2025-10-05': '추석 연휴',
+        '2025-10-06': '추석', '2025-10-07': '추석 연휴', '2025-10-08': '대체공휴일', '2025-10-09': '한글날', '2025-12-25': '성탄절',
+        '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
+        '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
+        '2026-05-25': '대체공휴일', '2026-06-06': '현충일', '2026-08-15': '광복절', '2026-08-17': '대체공휴일',
+        '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴', '2026-10-03': '개천절',
+        '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
+        '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴',
+        '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+        '2027-06-06': '현충일', '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴',
+        '2027-09-15': '추석', '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '대체공휴일',
+        '2027-10-09': '한글날', '2027-10-11': '대체공휴일', '2027-12-25': '성탄절',
+      };
+      const FIXED_HOLIDAYS = { '01-01': '신정', '03-01': '삼일절', '05-05': '어린이날', '06-06': '현충일', '08-15': '광복절', '10-03': '개천절', '10-09': '한글날', '12-25': '성탄절' };
+      const getHolidayName = (dateStr) => KR_HOLIDAYS[dateStr] || FIXED_HOLIDAYS[dateStr.slice(5)] || '';
+
       let state = {
         activeTab: localStorage.getItem('dash_active_tab_v1') || 'calendar',
         mailSubTab: localStorage.getItem('dash_mail_subtab_v1') || 'gmail',
-        viewYear: today.getFullYear(),
-        viewMonth: today.getMonth(),
-        selectedDate: todayStr,
+        viewYear: 2026,
+        viewMonth: 11,
+        selectedDate: '2026-12-09',
         events: loadJson(STORAGE_KEYS.events, [
-          { id: 'ev-1', date: todayStr, time: '10:00', title: '주간 업무 점검' },
+          { id: 'ev-1', date: '2026-12-09', startDate: '2026-12-09', endDate: '2026-12-17', time: '09:00', title: '연속 프로젝트 진행', done: false },
         ]),
         todos: loadJson(STORAGE_KEYS.todos, [
-          { id: 'td-1', text: '이메일 확인 및 회신', done: false },
+          { id: 'td-1', date: todayStr, text: '이메일 확인 및 회신', done: false },
         ]),
         routines: loadJson(STORAGE_KEYS.routines, [
           '출근 후 메일함 확인',
@@ -363,62 +356,340 @@
         const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
         const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
 
-        for (let i = 0; i < firstDay; i++) {
-          const pad = document.createElement('div');
-          pad.className = 'h-16 rounded-xl bg-slate-50/50 dark:bg-zinc-900/30';
-          gridEl.appendChild(pad);
-        }
+        const EVENT_PALETTES = [
+          'bg-amber-200/95 text-amber-950 border-amber-300 dark:bg-amber-900/75 dark:text-amber-100 dark:border-amber-700',
+          'bg-emerald-200/95 text-emerald-950 border-emerald-300 dark:bg-emerald-900/75 dark:text-emerald-100 dark:border-emerald-700',
+          'bg-sky-200/95 text-sky-950 border-sky-300 dark:bg-sky-900/75 dark:text-sky-100 dark:border-sky-700',
+          'bg-violet-200/95 text-violet-950 border-violet-300 dark:bg-violet-900/75 dark:text-violet-100 dark:border-violet-700',
+          'bg-rose-200/95 text-rose-950 border-rose-300 dark:bg-rose-900/75 dark:text-rose-100 dark:border-rose-700',
+        ];
 
-        for (let day = 1; day <= daysInMonth; day++) {
-          const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const isSelected = dateStr === state.selectedDate;
-          const isToday = dateStr === todayStr;
-          const dayEvents = state.events.filter((ev) => ev.date === dateStr);
+        const monthStartStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-01`;
+        const monthEndStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
 
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = [
-            'h-16 rounded-xl p-1.5 text-left flex flex-col justify-between border transition cursor-pointer',
-            isSelected
-              ? 'border-indigo-600 bg-indigo-50/80 dark:bg-indigo-950/50'
-              : 'border-slate-100 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60',
-          ].join(' ');
+        const monthEvents = state.events
+          .map((ev, origIdx) => {
+            const rawStart = ev.startDate || ev.date;
+            const rawEnd = ev.endDate || rawStart;
+            const start = rawStart < rawEnd ? rawStart : rawEnd;
+            const end = rawStart < rawEnd ? rawEnd : rawStart;
+            return { ...ev, start, end, origIdx };
+          })
+          .filter((ev) => ev.start <= monthEndStr && ev.end >= monthStartStr)
+          .sort((a, b) => (a.start === b.start ? a.origIdx - b.origIdx : a.start.localeCompare(b.start)));
 
-          const dayNum = document.createElement('span');
-          dayNum.className = isToday
-            ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold'
-            : 'text-xs font-semibold';
-          dayNum.textContent = String(day);
+        const totalSlots = firstDay + daysInMonth;
+        const weekCount = Math.ceil(totalSlots / 7);
 
-          btn.appendChild(dayNum);
-
-          if (dayEvents.length > 0) {
-            const dot = document.createElement('span');
-            dot.className = 'text-[10px] font-medium text-indigo-600 dark:text-indigo-400 truncate';
-            dot.textContent = `${dayEvents.length}개 일정`;
-            btn.appendChild(dot);
+        for (let week = 0; week < weekCount; week++) {
+          const weekStartIdx = week * 7;
+          const weekDays = [];
+          for (let col = 0; col < 7; col++) {
+            const slotIdx = weekStartIdx + col;
+            const day = slotIdx - firstDay + 1;
+            if (day < 1 || day > daysInMonth) {
+              weekDays.push(null);
+            } else {
+              const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+              weekDays.push({ day, dateStr, col });
+            }
           }
 
-          btn.addEventListener('click', () => {
-            state.selectedDate = dateStr;
-            renderCalendar();
-            renderEvents();
+          const firstValid = weekDays.find(Boolean);
+          const lastValid = [...weekDays].reverse().find(Boolean);
+          const weekStartStr = firstValid.dateStr;
+          const weekEndStr = lastValid.dateStr;
+
+          const weekEvents = monthEvents.filter((ev) => ev.start <= weekEndStr && ev.end >= weekStartStr);
+          const lanes = [];
+          const placedSegments = [];
+
+          // 각 날짜(YYYY-MM-DD) 기준으로 해당 날에 걸치는 일정들의 순서(0, 1, 2...)를 계산해 색상을 지정
+          const getDayColorPalette = (ev, segStartStr, segEndStr) => {
+            const dayColorIndices = [];
+            const [sy, sm, sd] = segStartStr.split('-').map(Number);
+            const [ey, em, ed] = segEndStr.split('-').map(Number);
+            const cur = new Date(sy, sm - 1, sd);
+            const endDt = new Date(ey, em - 1, ed);
+
+            while (cur <= endDt) {
+              const ds = toDateStr(cur);
+              const dayList = monthEvents.filter((item) => item.start <= ds && ds <= item.end);
+              const idxInDay = dayList.findIndex((item) => item.id === ev.id);
+              dayColorIndices.push(idxInDay >= 0 ? idxInDay : 0);
+              cur.setDate(cur.getDate() + 1);
+            }
+
+            // 세그먼트 내 가장 많이 등장하는(또는 첫째 날의) 팔레트 인덱스 선택
+            const counts = new Map();
+            dayColorIndices.forEach((idx) => counts.set(idx, (counts.get(idx) || 0) + 1));
+            let bestIdx = dayColorIndices[0] ?? 0;
+            let bestCount = -1;
+            counts.forEach((cnt, idx) => {
+              if (cnt > bestCount) {
+                bestCount = cnt;
+                bestIdx = idx;
+              }
+            });
+            return EVENT_PALETTES[bestIdx % EVENT_PALETTES.length];
+          };
+
+          weekEvents.forEach((ev) => {
+            const segStartStr = ev.start > weekStartStr ? ev.start : weekStartStr;
+            const segEndStr = ev.end < weekEndStr ? ev.end : weekEndStr;
+            const startCol = weekDays.findIndex((d) => d && d.dateStr === segStartStr);
+            const endCol = weekDays.findIndex((d) => d && d.dateStr === segEndStr);
+            if (startCol === -1 || endCol === -1) return;
+
+            let laneIdx = lanes.findIndex((laneEndCol) => laneEndCol < startCol);
+            if (laneIdx === -1) {
+              laneIdx = lanes.length;
+              lanes.push(endCol);
+            } else {
+              lanes[laneIdx] = endCol;
+            }
+
+            placedSegments.push({
+              ev,
+              startCol,
+              endCol,
+              laneIdx,
+              paletteClass: getDayColorPalette(ev, segStartStr, segEndStr),
+              isStart: ev.start >= weekStartStr && ev.start <= weekEndStr,
+              isEnd: ev.end >= weekStartStr && ev.end <= weekEndStr,
+            });
           });
 
-          gridEl.appendChild(btn);
+          const laneCount = lanes.length;
+          const barHeight = 28;
+          const barGap = 6;
+          const barRowStep = barHeight + barGap;
+          const barReserveHeight = laneCount * barRowStep;
+
+          // 주 단위 래퍼: 셀(grid-cols-7)과 연속 바 오버레이를 동일 좌표계로 겹침
+          const weekRow = document.createElement('div');
+          weekRow.className = 'relative overflow-x-hidden';
+
+          const weekWrapper = document.createElement('div');
+          weekWrapper.className = 'grid grid-cols-7 gap-2';
+
+          for (let col = 0; col < 7; col++) {
+            const info = weekDays[col];
+            if (!info) {
+              const slotIdx = weekStartIdx + col;
+              const prevDate = new Date(state.viewYear, state.viewMonth, slotIdx - firstDay + 1);
+              const prevDateStr = toDateStr(prevDate);
+              const prevDow = prevDate.getDay();
+              const prevHoliday = getHolidayName(prevDateStr);
+              const prevIsRed = prevDow === 0 || Boolean(prevHoliday);
+              const prevIsBlue = !prevIsRed && prevDow === 6;
+
+              const pad = document.createElement('button');
+              pad.type = 'button';
+              pad.className = 'min-h-[120px] sm:min-h-[144px] lg:min-h-[160px] rounded-xl p-2 text-left flex flex-col justify-between border border-slate-100/70 dark:border-zinc-800/60 bg-slate-50/70 dark:bg-zinc-900/40 opacity-65 hover:opacity-95 transition cursor-pointer';
+
+              const padTop = document.createElement('div');
+              padTop.className = 'flex items-center justify-between gap-1 min-w-0';
+
+              const padNum = document.createElement('span');
+              padNum.className = prevIsRed
+                ? 'text-xs font-semibold text-rose-400 dark:text-rose-500'
+                : prevIsBlue
+                  ? 'text-xs font-semibold text-blue-400 dark:text-blue-500'
+                  : 'text-xs font-medium text-slate-400 dark:text-zinc-500';
+              padNum.textContent = `${prevDate.getMonth() + 1}/${prevDate.getDate()}`;
+              padTop.appendChild(padNum);
+
+              if (prevHoliday) {
+                const padHoliday = document.createElement('span');
+                padHoliday.className = 'text-[10px] font-medium text-rose-400 dark:text-rose-500 truncate';
+                padHoliday.textContent = prevHoliday;
+                padTop.appendChild(padHoliday);
+              }
+              pad.appendChild(padTop);
+
+              pad.addEventListener('click', () => {
+                state.viewYear = prevDate.getFullYear();
+                state.viewMonth = prevDate.getMonth();
+                state.selectedDate = prevDateStr;
+                renderCalendar();
+                openDateModal(prevDateStr);
+              });
+
+              weekWrapper.appendChild(pad);
+              continue;
+            }
+
+            const { day, dateStr } = info;
+            const dow = new Date(state.viewYear, state.viewMonth, day).getDay();
+            const holidayName = getHolidayName(dateStr);
+            const isRed = dow === 0 || Boolean(holidayName);
+            const isBlue = !isRed && dow === 6;
+            const isSelected = dateStr === state.selectedDate;
+            const isToday = dateStr === todayStr;
+
+            const dayEvents = monthEvents.filter((ev) => ev.start <= dateStr && dateStr <= ev.end);
+            const dayTodos = state.todos.filter((td) => (td.date || todayStr) === dateStr);
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const densityClass =
+              dayEvents.length >= 4
+                ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900'
+                : dayEvents.length >= 2
+                  ? 'bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-200/80 dark:border-indigo-900/70'
+                  : 'bg-white dark:bg-zinc-900 border-slate-100 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60';
+
+            btn.className = [
+              'min-h-[120px] sm:min-h-[144px] lg:min-h-[160px] rounded-xl p-2 text-left flex flex-col justify-between border transition cursor-pointer',
+              densityClass,
+            ].join(' ');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-1 min-w-0';
+
+            const dayNum = document.createElement('span');
+            dayNum.className = isToday
+              ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold shrink-0'
+              : isRed
+                ? 'text-xs font-bold text-rose-600 dark:text-rose-400'
+                : isBlue
+                  ? 'text-xs font-bold text-blue-600 dark:text-blue-400'
+                  : 'text-xs font-semibold text-slate-900 dark:text-zinc-100';
+            dayNum.textContent = String(day);
+            topRow.appendChild(dayNum);
+
+            if (holidayName) {
+              const hLabel = document.createElement('span');
+              hLabel.className = 'text-[10px] font-semibold text-rose-600 dark:text-rose-400 truncate';
+              hLabel.textContent = holidayName;
+              topRow.appendChild(hLabel);
+            }
+            btn.appendChild(topRow);
+
+            const barSpacer = document.createElement('div');
+            barSpacer.style.height = `${barReserveHeight}px`;
+            barSpacer.className = 'w-full shrink-0 my-1';
+            btn.appendChild(barSpacer);
+
+            const todoWrap = document.createElement('div');
+            todoWrap.className = 'space-y-0.5';
+            dayTodos.forEach((td) => {
+              const tdItem = document.createElement('div');
+              tdItem.className = td.done
+                ? 'text-[11px] line-through text-slate-500 dark:text-zinc-400 px-1 truncate'
+                : 'text-[11px] font-medium text-emerald-900 dark:text-emerald-200 px-1 truncate';
+              tdItem.textContent = `• ${td.text}`;
+              todoWrap.appendChild(tdItem);
+            });
+            btn.appendChild(todoWrap);
+
+            btn.addEventListener('click', () => {
+              state.selectedDate = dateStr;
+              renderCalendar();
+              openDateModal(dateStr);
+            });
+
+            weekWrapper.appendChild(btn);
+          }
+
+          weekRow.appendChild(weekWrapper);
+
+          // 주 행 내부 CSS Grid 오버레이로 연속 바 배치(미리보기/리사이즈에서도 오차 없음)
+          if (placedSegments.length > 0) {
+            const barGrid = document.createElement('div');
+            barGrid.style.gridAutoRows = `${barHeight}px`;
+            barGrid.className = 'pointer-events-none absolute inset-x-0 top-10 grid grid-cols-7 gap-x-2 gap-y-1.5 px-2';
+
+            placedSegments.forEach((seg) => {
+              const paletteClass = seg.paletteClass || EVENT_PALETTES[0];
+              const isDone = Boolean(seg.ev.done);
+
+              const bar = document.createElement('div');
+              bar.style.gridColumn = `${seg.startCol + 1} / ${seg.endCol + 2}`;
+              bar.style.gridRow = String(seg.laneIdx + 1);
+              bar.className = [
+                'pointer-events-auto h-[28px] px-2 text-[11px] font-semibold border flex items-center gap-1.5 cursor-pointer overflow-hidden',
+                paletteClass,
+                seg.isStart ? 'rounded-l-md' : 'rounded-l-none border-l-0',
+                seg.isEnd ? 'rounded-r-md' : 'rounded-r-none border-r-0',
+                isDone ? 'opacity-60 line-through' : '',
+              ].join(' ');
+
+              if (seg.isStart) {
+                const checkInput = document.createElement('input');
+                checkInput.type = 'checkbox';
+                checkInput.checked = isDone;
+                checkInput.setAttribute('aria-label', `${seg.ev.title} 완료 여부`);
+                checkInput.className = 'w-3 h-3 rounded border-current accent-indigo-600 shrink-0 cursor-pointer';
+                checkInput.addEventListener('click', (e) => e.stopPropagation());
+                checkInput.addEventListener('change', (e) => {
+                  e.stopPropagation();
+                  const target = state.events.find((item) => item.id === seg.ev.id);
+                  if (target) {
+                    target.done = e.target.checked;
+                    saveJson(STORAGE_KEYS.events, state.events);
+                    renderCalendar();
+                    renderEvents();
+                  }
+                });
+
+                const barText = document.createElement('span');
+                barText.className = 'truncate';
+                barText.textContent = seg.ev.time ? `${seg.ev.time} ${seg.ev.title}` : seg.ev.title;
+
+                bar.append(checkInput, barText);
+              }
+
+              bar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                state.selectedDate = seg.ev.start;
+                renderCalendar();
+                openDateModal(seg.ev.start);
+              });
+
+              barGrid.appendChild(bar);
+            });
+
+            weekRow.appendChild(barGrid);
+          }
+
+          gridEl.appendChild(weekRow);
         }
       }
 
+      function openDateModal(dateStr) {
+        const modal = document.getElementById('date-modal');
+        const titleEl = document.getElementById('modal-date-title');
+        const holidayEl = document.getElementById('modal-holiday-label');
+        const startInput = document.getElementById('event-start-date');
+        const endInput = document.getElementById('event-end-date');
+        if (!modal) return;
+        if (titleEl) titleEl.textContent = dateStr;
+        if (holidayEl) holidayEl.textContent = getHolidayName(dateStr);
+        if (startInput) startInput.value = dateStr;
+        if (endInput) endInput.value = dateStr;
+        renderEvents();
+        renderModalTodos();
+        modal.classList.remove('hidden');
+      }
+
+      function closeDateModal() {
+        document.getElementById('date-modal')?.classList.add('hidden');
+      }
+
       function renderEvents() {
-        const titleEl = document.getElementById('selected-date-title');
         const listEl = document.getElementById('event-list');
-        if (titleEl) titleEl.textContent = state.selectedDate;
         if (!listEl) return;
 
         listEl.innerHTML = '';
-        const dayEvents = state.events.filter((ev) => ev.date === state.selectedDate);
+        const dayEvents = state.events.filter((ev) => {
+          const start = ev.startDate || ev.date;
+          const end = ev.endDate || ev.startDate || ev.date;
+          return start <= state.selectedDate && state.selectedDate <= end;
+        });
         if (dayEvents.length === 0) {
-          listEl.innerHTML = '<li class="text-xs text-slate-400 dark:text-zinc-500 py-4 text-center">등록된 일정이 없습니다.</li>';
+          listEl.innerHTML = '<li class="text-xs text-slate-400 dark:text-zinc-500 py-2 text-center">등록된 일정이 없습니다.</li>';
           return;
         }
 
@@ -426,15 +697,29 @@
           const li = document.createElement('li');
           li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-2 text-xs';
 
-          const textWrap = document.createElement('div');
-          textWrap.className = 'min-w-0';
+          const textWrap = document.createElement('label');
+          textWrap.className = 'flex items-center gap-2 min-w-0 flex-1 cursor-pointer';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = Boolean(ev.done);
+          cb.className = 'rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0';
+          cb.addEventListener('change', () => {
+            ev.done = cb.checked;
+            saveJson(STORAGE_KEYS.events, state.events);
+            renderCalendar();
+            renderEvents();
+          });
+
+          const start = ev.startDate || ev.date;
+          const end = ev.endDate || start;
+          const rangeText = start !== end ? `${start} ~ ${end} · ` : '';
           const timeSpan = document.createElement('span');
           timeSpan.className = 'font-semibold text-indigo-600 dark:text-indigo-400 mr-1.5';
-          timeSpan.textContent = ev.time || '종일';
+          timeSpan.textContent = `${rangeText}${ev.time || '종일'}`;
           const titleSpan = document.createElement('span');
-          titleSpan.className = 'font-medium break-words';
+          titleSpan.className = ev.done ? 'line-through text-slate-400 dark:text-zinc-500 break-words' : 'font-medium break-words';
           titleSpan.textContent = ev.title;
-          textWrap.append(timeSpan, titleSpan);
+          textWrap.append(cb, timeSpan, titleSpan);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -452,37 +737,47 @@
         });
       }
 
-      function renderRoutines() {
-        const listEl = document.getElementById('routine-todo-list');
+      function renderModalTodos() {
+        const listEl = document.getElementById('modal-todo-list');
         if (!listEl) return;
         listEl.innerHTML = '';
-
-        state.routines.forEach((routineText, idx) => {
-          const row = document.createElement('div');
-          row.className = 'flex items-center gap-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-zinc-800/40 px-3 py-2';
-
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.value = routineText;
-          input.placeholder = '기본업무 입력';
-          input.className = 'flex-1 bg-transparent text-xs font-medium outline-none';
-          input.addEventListener('input', (e) => {
-            state.routines[idx] = e.target.value;
-            saveJson(STORAGE_KEYS.routines, state.routines);
+        const dayTodos = state.todos.filter((t) => (t.date || todayStr) === state.selectedDate);
+        if (dayTodos.length === 0) {
+          listEl.innerHTML = '<li class="text-xs text-slate-400 dark:text-zinc-500 py-2 text-center">이 날짜에 등록된 할 일이 없습니다.</li>';
+          return;
+        }
+        dayTodos.forEach((todo) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-1.5 text-xs';
+          const label = document.createElement('label');
+          label.className = 'flex items-center gap-2 flex-1 min-w-0 cursor-pointer';
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = Boolean(todo.done);
+          cb.addEventListener('change', () => {
+            todo.done = cb.checked;
+            saveJson(STORAGE_KEYS.todos, state.todos);
+            renderTodos();
+            renderModalTodos();
           });
+          const span = document.createElement('span');
+          span.className = todo.done ? 'line-through text-slate-400 break-words' : 'break-words';
+          span.textContent = todo.text;
+          label.append(cb, span);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'text-[11px] text-slate-400 hover:text-rose-500 cursor-pointer';
+          delBtn.className = 'text-slate-400 hover:text-rose-500 font-semibold shrink-0 cursor-pointer';
           delBtn.textContent = '삭제';
           delBtn.addEventListener('click', () => {
-            state.routines.splice(idx, 1);
-            saveJson(STORAGE_KEYS.routines, state.routines);
-            renderRoutines();
+            state.todos = state.todos.filter((item) => item.id !== todo.id);
+            saveJson(STORAGE_KEYS.todos, state.todos);
+            renderCalendar();
+            renderTodos();
+            renderModalTodos();
           });
-
-          row.append(input, delBtn);
-          listEl.appendChild(row);
+          li.append(label, delBtn);
+          listEl.appendChild(li);
         });
       }
 
@@ -535,6 +830,45 @@
 
           li.append(left, delBtn);
           listEl.appendChild(li);
+        });
+      }
+
+      function renderRoutines() {
+        const listEl = document.getElementById('routine-todo-list');
+        if (!listEl) return;
+
+        listEl.innerHTML = '';
+        if (state.routines.length === 0) {
+          listEl.innerHTML = '<p class="text-xs text-slate-400 dark:text-zinc-500 col-span-full py-2">등록된 기본업무가 없습니다. + 추가 버튼을 눌러보세요.</p>';
+          return;
+        }
+
+        state.routines.forEach((routine, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-2';
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = routine;
+          input.placeholder = '기본업무 입력';
+          input.className = 'flex-1 min-w-0 bg-transparent text-xs outline-none';
+          input.addEventListener('input', (e) => {
+            state.routines[idx] = e.target.value;
+            saveJson(STORAGE_KEYS.routines, state.routines);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-slate-400 hover:text-rose-500 text-xs font-semibold shrink-0 cursor-pointer';
+          delBtn.textContent = '삭제';
+          delBtn.addEventListener('click', () => {
+            state.routines.splice(idx, 1);
+            saveJson(STORAGE_KEYS.routines, state.routines);
+            renderRoutines();
+          });
+
+          row.append(input, delBtn);
+          listEl.appendChild(row);
         });
       }
 
@@ -1024,13 +1358,10 @@
 
       document.getElementById('prev-month-btn')?.addEventListener('click', () => {
         state.viewMonth -= 1;
-        if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear -= 1; }
-        renderCalendar();
-      });
-
-      document.getElementById('next-month-btn')?.addEventListener('click', () => {
-        state.viewMonth += 1;
-        if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear += 1; }
+        if (state.viewMonth < 0) {
+          state.viewMonth = 11;
+          state.viewYear -= 1;
+        }
         renderCalendar();
       });
 
@@ -1039,19 +1370,54 @@
         state.viewMonth = today.getMonth();
         state.selectedDate = todayStr;
         renderCalendar();
-        renderEvents();
+      });
+
+      document.getElementById('next-month-btn')?.addEventListener('click', () => {
+        state.viewMonth += 1;
+        if (state.viewMonth > 11) {
+          state.viewMonth = 0;
+          state.viewYear += 1;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('close-date-modal-btn')?.addEventListener('click', closeDateModal);
+      document.getElementById('date-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'date-modal') closeDateModal();
+      });
+
+      document.getElementById('modal-todo-form')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('modal-todo-input');
+        const text = input?.value.trim();
+        if (!text) return;
+        state.todos.unshift({ id: `td-${Date.now()}`, date: state.selectedDate, text, done: false });
+        saveJson(STORAGE_KEYS.todos, state.todos);
+        input.value = '';
+        renderCalendar();
+        renderTodos();
+        renderModalTodos();
+        showToast('해당 날짜에 할 일이 추가되었습니다.');
       });
 
       document.getElementById('event-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const titleInput = document.getElementById('event-title');
+        const startInput = document.getElementById('event-start-date');
+        const endInput = document.getElementById('event-end-date');
         const timeInput = document.getElementById('event-time');
         const title = titleInput?.value.trim();
         if (!title) return;
 
+        const startDate = startInput?.value || state.selectedDate;
+        const rawEndDate = endInput?.value || startDate;
+        const endDate = rawEndDate < startDate ? startDate : rawEndDate;
+
         state.events.push({
           id: `ev-${Date.now()}`,
-          date: state.selectedDate,
+          date: startDate,
+          startDate,
+          endDate,
           time: timeInput?.value || '',
           title,
         });
@@ -1059,7 +1425,8 @@
         titleInput.value = '';
         renderCalendar();
         renderEvents();
-        showToast('일정이 추가되었습니다.');
+        closeDateModal();
+        showToast(startDate !== endDate ? `연속 일정(${startDate} ~ ${endDate})이 추가되었습니다.` : '일정이 추가되었습니다.');
       });
 
       document.getElementById('add-routine-todo-btn')?.addEventListener('click', () => {
@@ -1077,7 +1444,7 @@
           return;
         }
         valid.forEach((text) => {
-          state.todos.unshift({ id: `td-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, text, done: false });
+          state.todos.unshift({ id: `td-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, date: todayStr, text, done: false });
         });
         saveJson(STORAGE_KEYS.todos, state.todos);
         renderTodos();
@@ -1089,7 +1456,7 @@
         const input = document.getElementById('todo-input');
         const text = input?.value.trim();
         if (!text) return;
-        state.todos.unshift({ id: `td-${Date.now()}`, text, done: false });
+        state.todos.unshift({ id: `td-${Date.now()}`, date: todayStr, text, done: false });
         saveJson(STORAGE_KEYS.todos, state.todos);
         input.value = '';
         renderTodos();
@@ -1151,6 +1518,14 @@
       document.getElementById('mail-summary-load-btn')?.addEventListener('click', () => {
         const picked = document.getElementById('mail-summary-date')?.value || state.gmail.summaryDate || todayStr;
         loadGmailSummariesByDate(picked);
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.activeTab === 'calendar') renderCalendar();
+        }, 120);
       });
 
       // 초기 렌더
