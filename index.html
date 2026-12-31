@@ -29,8 +29,10 @@
 
       <div class="flex items-center gap-2 ml-auto">
         <nav class="flex items-center gap-1 bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl" aria-label="메인 탭">
+          <button type="button" data-tab="dashboard" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">대시보드</button>
           <button type="button" data-tab="calendar" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">캘린더</button>
           <button type="button" data-tab="todos" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">할 일</button>
+          <button type="button" data-tab="kpi" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">안전 KPI</button>
           <button type="button" data-tab="mail" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Mail</button>
         </nav>
         <button id="theme-toggle-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">
@@ -43,6 +45,58 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
     <!-- 토스트 메시지 -->
     <div id="toast-box" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/60 px-4 py-2.5 text-xs font-medium text-indigo-900 dark:text-indigo-200"></div>
+
+    <!-- 0. 대시보드 탭 (탭별 기한 임박/주요 알림 요약) -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">알림 대시보드</h2>
+            <p class="text-xs text-slate-500 dark:text-zinc-400">캘린더·할 일·Mail 탭에서 기한이 다가오거나 확인이 필요한 항목을 모았습니다.</p>
+          </div>
+          <span id="dashboard-alert-summary" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"></span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 캘린더 알림 -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">캘린더 알림</h3>
+              <button type="button" data-jump-tab="calendar" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+            </div>
+            <ul id="dash-calendar-alerts" class="space-y-2 text-xs"></ul>
+          </div>
+
+          <!-- 할 일 알림 -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">할 일 알림</h3>
+              <button type="button" data-jump-tab="todos" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+            </div>
+            <ul id="dash-todo-alerts" class="space-y-2 text-xs"></ul>
+          </div>
+
+          <!-- 안전 KPI 알림 -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">안전 KPI 알림</h3>
+              <button type="button" data-jump-tab="kpi" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+            </div>
+            <ul id="dash-kpi-alerts" class="space-y-2 text-xs"></ul>
+          </div>
+
+          <!-- Mail 알림 -->
+          <div class="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/60 dark:bg-zinc-950/40 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">Mail 알림</h3>
+              <button type="button" data-jump-tab="mail" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">바로가기</button>
+            </div>
+            <ul id="dash-mail-alerts" class="space-y-2 text-xs"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- 1. 캘린더 탭 -->
     <section id="tab-calendar" class="tab-panel space-y-6">
@@ -76,15 +130,19 @@
 
     <!-- 2. 할 일 탭 -->
     <section id="tab-todos" class="tab-panel hidden space-y-6">
-      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
+      <!-- 기본업무 (루틴) 여러 줄 입력 영역 (최상단) -->
+      <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold">기본업무 (루틴)</h2>
+          <div>
+            <h2 class="text-base font-bold">기본업무 (루틴)</h2>
+            <p class="text-xs text-slate-500 dark:text-zinc-400">줄바꿈으로 여러 개를 입력할 수 있고, 입력할수록 칸이 자동으로 커집니다.</p>
+          </div>
           <div class="flex items-center gap-2">
             <button id="add-routine-todo-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-zinc-700 hover:bg-slate-50 dark:hover:bg-zinc-800 cursor-pointer">+ 추가</button>
-            <button id="apply-routine-todos-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">오늘 할 일에 반영</button>
+            <button id="apply-routine-todos-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-500 cursor-pointer">오늘 할 일에 반영</button>
           </div>
         </div>
-        <div id="routine-todo-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <div id="routine-todo-list" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
 
       <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
@@ -98,6 +156,21 @@
         </form>
         <ul id="todo-list" class="space-y-2"></ul>
       </div>
+    </section>
+
+    <!-- 2-1. 안전 KPI 탭 -->
+    <section id="tab-kpi" class="tab-panel hidden space-y-6">
+      <section id="safety-kpi-dashboard" class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-base font-bold">안전 KPI 실적</h2>
+            <span id="kpi-alert-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200"></span>
+          </div>
+          <span id="kpi-month-hint" class="text-xs text-slate-500 dark:text-zinc-400"></span>
+        </div>
+        <div id="kpi-alert-banner" class="hidden rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50/90 dark:bg-rose-950/40 px-3.5 py-2.5 text-xs text-rose-900 dark:text-rose-200 space-y-1"></div>
+        <div id="safety-kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </section>
     </section>
 
     <!-- 3. Mail 탭 -->
@@ -210,6 +283,7 @@
         events: 'dash_events_v1',
         todos: 'dash_todos_v1',
         routines: 'dash_routines_v1',
+        safetyKpi: 'dash_safety_kpi_v1',
         gmailClientId: 'dash_gmail_client_id_v1',
         geminiApiKey: 'dash_gemini_api_key_v1',
       };
@@ -223,28 +297,37 @@
       };
       const todayStr = toDateStr(today);
 
-      // 한국 주요 공휴일(양력 고정 + 2025~2027 음력/대체공휴일 반영)
-      const KR_HOLIDAYS = {
-        '2025-01-01': '신정', '2025-01-28': '설날 연휴', '2025-01-29': '설날', '2025-01-30': '설날 연휴',
-        '2025-03-01': '삼일절', '2025-03-03': '대체공휴일', '2025-05-05': '어린이날·부처님오신날', '2025-05-06': '대체공휴일',
-        '2025-06-06': '현충일', '2025-08-15': '광복절', '2025-10-03': '개천절', '2025-10-05': '추석 연휴',
-        '2025-10-06': '추석', '2025-10-07': '추석 연휴', '2025-10-08': '대체공휴일', '2025-10-09': '한글날', '2025-12-25': '성탄절',
-        '2026-01-01': '신정', '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
-        '2026-03-01': '삼일절', '2026-03-02': '대체공휴일', '2026-05-05': '어린이날', '2026-05-24': '부처님오신날',
-        '2026-05-25': '대체공휴일', '2026-06-06': '현충일', '2026-08-15': '광복절', '2026-08-17': '대체공휴일',
-        '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴', '2026-10-03': '개천절',
-        '2026-10-05': '대체공휴일', '2026-10-09': '한글날', '2026-12-25': '성탄절',
-        '2027-01-01': '신정', '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴',
-        '2027-02-09': '대체공휴일', '2027-03-01': '삼일절', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
-        '2027-06-06': '현충일', '2027-08-15': '광복절', '2027-08-16': '대체공휴일', '2027-09-14': '추석 연휴',
-        '2027-09-15': '추석', '2027-09-16': '추석 연휴', '2027-10-03': '개천절', '2027-10-04': '대체공휴일',
-        '2027-10-09': '한글날', '2027-10-11': '대체공휴일', '2027-12-25': '성탄절',
-      };
-      const FIXED_HOLIDAYS = { '01-01': '신정', '03-01': '삼일절', '05-05': '어린이날', '06-06': '현충일', '08-15': '광복절', '10-03': '개천절', '10-09': '한글날', '12-25': '성탄절' };
-      const getHolidayName = (dateStr) => KR_HOLIDAYS[dateStr] || FIXED_HOLIDAYS[dateStr.slice(5)] || '';
+      const DEFAULT_SAFETY_KPI = [
+        { id: 'kpi-erp', name: '안전관찰(ERP)', planLabel: '4건', target: 4, period: 'month', actual: 0 },
+        { id: 'kpi-rev-present', name: '안전관찰 Review(발표)', planLabel: '2회', target: 2, period: 'month', actual: 0 },
+        { id: 'kpi-rev-attend', name: '안전관찰 Review(참석)', planLabel: '4회', target: 4, period: 'month', actual: 0 },
+        { id: 'kpi-near-miss', name: '아차사고', planLabel: '1회/2월', target: 1, period: 'bimonth', actual: 0 },
+        { id: 'kpi-theme', name: '테마점검', planLabel: '매월', target: 1, period: 'month', actual: 0 },
+      ];
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function normalizeSafetyKpi(raw) {
+        if (!Array.isArray(raw) || raw.length === 0) return DEFAULT_SAFETY_KPI.map((k) => ({ ...k }));
+        const mapById = new Map(raw.map((item) => [item.id, item]));
+        return DEFAULT_SAFETY_KPI.map((def) => {
+          const found = mapById.get(def.id);
+          return {
+            ...def,
+            actual: found && Number.isFinite(Number(found.actual)) ? Math.max(0, Number(found.actual)) : 0,
+          };
+        });
+      }
 
       let state = {
-        activeTab: localStorage.getItem('dash_active_tab_v1') || 'calendar',
+        activeTab: localStorage.getItem('dash_active_tab_v1') || 'dashboard',
         mailSubTab: localStorage.getItem('dash_mail_subtab_v1') || 'gmail',
         viewYear: 2026,
         viewMonth: 11,
@@ -255,12 +338,8 @@
         todos: loadJson(STORAGE_KEYS.todos, [
           { id: 'td-1', date: todayStr, text: '이메일 확인 및 회신', done: false },
         ]),
-        routines: loadJson(STORAGE_KEYS.routines, [
-          '출근 후 메일함 확인',
-          '오늘 일정 우선순위 정리',
-          '오후 진행 상황 공유',
-          '퇴근 전 백업 및 메모 정리',
-        ]),
+        routines: loadJson(STORAGE_KEYS.routines, ['이메일 확인', '일일 점검']),
+        safetyKpi: normalizeSafetyKpi(loadJson(STORAGE_KEYS.safetyKpi, DEFAULT_SAFETY_KPI)),
         gmail: {
           clientId: localStorage.getItem(STORAGE_KEYS.gmailClientId) || '',
           accessToken: '',
@@ -269,21 +348,172 @@
           messages: [],
           selectedMessageId: null,
           searchQuery: '',
-          loading: false,
           summaryDate: todayStr,
           summaryItems: [],
           summaryLoading: false,
         },
       };
 
-      function loadJson(key, fallback) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) return fallback;
-          const parsed = JSON.parse(raw);
-          return Array.isArray(parsed) ? parsed : fallback;
-        } catch (err) {
-          return fallback;
+      const KOREAN_HOLIDAYS = {
+        '2026-01-01': '신정',
+        '2026-02-16': '설날 연휴',
+        '2026-02-17': '설날',
+        '2026-02-18': '설날 연휴',
+        '2026-03-01': '삼일절',
+        '2026-03-02': '대체공휴일',
+        '2026-05-05': '어린이날',
+        '2026-05-24': '부처님오신날',
+        '2026-05-25': '대체공휴일',
+        '2026-06-06': '현충일',
+        '2026-08-15': '광복절',
+        '2026-08-17': '대체공휴일',
+        '2026-09-24': '추석 연휴',
+        '2026-09-25': '추석',
+        '2026-09-26': '추석 연휴',
+        '2026-10-03': '개천절',
+        '2026-10-05': '대체공휴일',
+        '2026-10-09': '한글날',
+        '2026-12-25': '성탄절',
+      };
+
+      function getHolidayName(dateStr) {
+        return KOREAN_HOLIDAYS[dateStr] || '';
+      }
+
+      function getKpiAlertInfo(kpi) {
+        const target = Number(kpi.target) || 0;
+        const actual = Number(kpi.actual) || 0;
+        const remaining = Math.max(0, target - actual);
+        const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const daysLeftInMonth = Math.max(0, daysInMonth - today.getDate());
+        const isBiMonthDue = kpi.period === 'bimonth' ? (today.getMonth() % 2 === 1) : true;
+
+        if (remaining === 0) {
+          return {
+            isImminent: false,
+            remaining: 0,
+            statusText: '달성 완료',
+            badgeClass: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+            barClass: 'bg-emerald-500',
+          };
+        }
+
+        const isImminent = isBiMonthDue && (daysLeftInMonth <= 5 || remaining >= daysLeftInMonth);
+        if (isImminent) {
+          return {
+            isImminent: true,
+            remaining,
+            statusText: `임박 · ${remaining}건 남음`,
+            badgeClass: 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200',
+            barClass: 'bg-rose-500',
+          };
+        }
+
+        return {
+          isImminent: false,
+          remaining,
+          statusText: `${remaining}건 남음`,
+          badgeClass: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+          barClass: 'bg-indigo-500',
+        };
+      }
+
+      function renderSafetyKpiDashboard() {
+        const gridEl = document.getElementById('safety-kpi-grid');
+        const bannerEl = document.getElementById('kpi-alert-banner');
+        const badgeEl = document.getElementById('kpi-alert-badge');
+        const hintEl = document.getElementById('kpi-month-hint');
+        if (!gridEl) return;
+
+        const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+        const daysLeftInMonth = Math.max(0, daysInMonth - today.getDate());
+        if (hintEl) hintEl.textContent = `이번 달 남은 일수: ${daysLeftInMonth}일`;
+
+        gridEl.innerHTML = '';
+        const imminentItems = [];
+
+        state.safetyKpi.forEach((kpi, idx) => {
+          const info = getKpiAlertInfo(kpi);
+          if (info.isImminent) imminentItems.push({ kpi, info });
+
+          const pct = Math.min(100, Math.round(((kpi.actual || 0) / Math.max(1, kpi.target || 1)) * 100));
+
+          const card = document.createElement('div');
+          card.className = info.isImminent
+            ? 'rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50/50 dark:bg-rose-950/25 p-3.5 space-y-2.5'
+            : 'rounded-xl border border-slate-200/80 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 p-3.5 space-y-2.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-start justify-between gap-2';
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'min-w-0';
+          const nameEl = document.createElement('p');
+          nameEl.className = 'text-xs font-bold truncate';
+          nameEl.textContent = kpi.name;
+          const planEl = document.createElement('p');
+          planEl.className = 'text-[11px] text-slate-500 dark:text-zinc-400';
+          planEl.textContent = `계획: ${kpi.planLabel}`;
+          titleWrap.append(nameEl, planEl);
+
+          const statusEl = document.createElement('span');
+          statusEl.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${info.badgeClass}`;
+          statusEl.textContent = info.statusText;
+
+          top.append(titleWrap, statusEl);
+
+          const controlRow = document.createElement('div');
+          controlRow.className = 'flex items-center justify-between gap-2';
+
+          const actualLabel = document.createElement('label');
+          actualLabel.className = 'text-[11px] font-semibold text-slate-600 dark:text-zinc-300';
+          actualLabel.textContent = '실적';
+
+          const input = document.createElement('input');
+          input.type = 'number';
+          input.min = '0';
+          input.value = String(kpi.actual ?? 0);
+          input.className = 'w-20 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-xs font-bold text-right outline-none focus:ring-2 focus:ring-indigo-500';
+          input.addEventListener('change', (e) => {
+            state.safetyKpi[idx].actual = Math.max(0, parseInt(e.target.value, 10) || 0);
+            saveJson(STORAGE_KEYS.safetyKpi, state.safetyKpi);
+            renderSafetyKpiDashboard();
+          });
+
+          controlRow.append(actualLabel, input);
+
+          const barBg = document.createElement('div');
+          barBg.className = 'w-full h-1.5 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden';
+          const barFill = document.createElement('div');
+          barFill.className = `h-full rounded-full transition-all ${info.barClass}`;
+          barFill.style.width = `${pct}%`;
+          barBg.appendChild(barFill);
+
+          card.append(top, controlRow, barBg);
+          gridEl.appendChild(card);
+      });
+
+      renderDashboardAlerts();
+
+      if (badgeEl && bannerEl) {
+          if (imminentItems.length > 0) {
+            badgeEl.textContent = `임박 ${imminentItems.length}건`;
+            badgeEl.classList.remove('hidden');
+            bannerEl.innerHTML = '';
+            const head = document.createElement('p');
+            head.className = 'font-bold';
+            head.textContent = '안전 KPI 마감 임박 알림';
+            bannerEl.appendChild(head);
+            imminentItems.forEach(({ kpi, info }) => {
+              const p = document.createElement('p');
+              p.textContent = `• ${kpi.name} (계획 ${kpi.planLabel} / 실적 ${kpi.actual}) — ${info.statusText}`;
+              bannerEl.appendChild(p);
+            });
+            bannerEl.classList.remove('hidden');
+          } else {
+            badgeEl.classList.add('hidden');
+            bannerEl.classList.add('hidden');
+          }
         }
       }
 
@@ -327,355 +557,149 @@
         document.querySelectorAll('.tab-panel').forEach((panel) => {
           panel.classList.toggle('hidden', panel.id !== `tab-${tab}`);
         });
+
+        if (tab === 'dashboard') {
+          renderDashboardAlerts();
+        }
       }
 
-      function setMailSubTab(subtab) {
-        state.mailSubTab = subtab === 'summary' ? 'summary' : 'gmail';
-        localStorage.setItem('dash_mail_subtab_v1', state.mailSubTab);
-
-        document.querySelectorAll('.mail-subtab-btn').forEach((btn) => {
-          const active = btn.dataset.mailSubtab === state.mailSubTab;
-          btn.className = active
-            ? 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
-            : 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
-        });
-
-        document.querySelectorAll('.mail-subpanel').forEach((panel) => {
-          panel.classList.toggle('hidden', panel.id !== `mail-subpanel-${state.mailSubTab}`);
-        });
+      function parseDateDiffDays(dateStr) {
+        if (!dateStr) return 999;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        if (!y || !m || !d) return 999;
+        const target = new Date(y, m - 1, d);
+        const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        return Math.round((target - base) / (1000 * 60 * 60 * 24));
       }
 
-      function renderCalendar() {
-        const titleEl = document.getElementById('calendar-title');
-        const gridEl = document.getElementById('calendar-grid');
-        if (!titleEl || !gridEl) return;
+      function createAlertRow(text, badgeText, badgeClass) {
+        const li = document.createElement('li');
+        li.className = 'rounded-xl border border-slate-200/70 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-3 py-2 flex items-start justify-between gap-2';
+        const p = document.createElement('span');
+        p.className = 'text-slate-700 dark:text-zinc-200 leading-snug break-words';
+        p.textContent = text;
+        const badge = document.createElement('span');
+        badge.className = `px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${badgeClass}`;
+        badge.textContent = badgeText;
+        li.append(p, badge);
+        return li;
+      }
 
-        titleEl.textContent = `${state.viewYear}년 ${state.viewMonth + 1}월`;
-        gridEl.innerHTML = '';
+      function renderDashboardAlerts() {
+        const calEl = document.getElementById('dash-calendar-alerts');
+        const todoEl = document.getElementById('dash-todo-alerts');
+        const kpiEl = document.getElementById('dash-kpi-alerts');
+        const mailEl = document.getElementById('dash-mail-alerts');
+        const summaryEl = document.getElementById('dashboard-alert-summary');
+        if (!calEl || !todoEl || !kpiEl || !mailEl) return;
 
-        const firstDay = new Date(state.viewYear, state.viewMonth, 1).getDay();
-        const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+        calEl.innerHTML = '';
+        todoEl.innerHTML = '';
+        kpiEl.innerHTML = '';
+        mailEl.innerHTML = '';
 
-        const EVENT_PALETTES = [
-          'bg-amber-200/95 text-amber-950 border-amber-300 dark:bg-amber-900/75 dark:text-amber-100 dark:border-amber-700',
-          'bg-emerald-200/95 text-emerald-950 border-emerald-300 dark:bg-emerald-900/75 dark:text-emerald-100 dark:border-emerald-700',
-          'bg-sky-200/95 text-sky-950 border-sky-300 dark:bg-sky-900/75 dark:text-sky-100 dark:border-sky-700',
-          'bg-violet-200/95 text-violet-950 border-violet-300 dark:bg-violet-900/75 dark:text-violet-100 dark:border-violet-700',
-          'bg-rose-200/95 text-rose-950 border-rose-300 dark:bg-rose-900/75 dark:text-rose-100 dark:border-rose-700',
-        ];
-
-        const monthStartStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-01`;
-        const monthEndStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
-
-        const monthEvents = state.events
-          .map((ev, origIdx) => {
-            const rawStart = ev.startDate || ev.date;
-            const rawEnd = ev.endDate || rawStart;
-            const start = rawStart < rawEnd ? rawStart : rawEnd;
-            const end = rawStart < rawEnd ? rawEnd : rawStart;
-            return { ...ev, start, end, origIdx };
+        // 1. 캘린더: 오늘/다가오는 일정(7일 이내 또는 진행 중)
+        const upcomingEvents = state.events
+          .filter((ev) => !ev.done)
+          .map((ev) => {
+            const start = ev.startDate || ev.date;
+            const end = ev.endDate || start;
+            const diffStart = parseDateDiffDays(start);
+            const diffEnd = parseDateDiffDays(end);
+            return { ...ev, start, end, diffStart, diffEnd };
           })
-          .filter((ev) => ev.start <= monthEndStr && ev.end >= monthStartStr)
-          .sort((a, b) => (a.start === b.start ? a.origIdx - b.origIdx : a.start.localeCompare(b.start)));
+          .filter((ev) => ev.diffEnd >= 0 && ev.diffStart <= 7)
+          .sort((a, b) => a.diffStart - b.diffStart);
 
-        const totalSlots = firstDay + daysInMonth;
-        const weekCount = Math.ceil(totalSlots / 7);
-
-        for (let week = 0; week < weekCount; week++) {
-          const weekStartIdx = week * 7;
-          const weekDays = [];
-          for (let col = 0; col < 7; col++) {
-            const slotIdx = weekStartIdx + col;
-            const day = slotIdx - firstDay + 1;
-            if (day < 1 || day > daysInMonth) {
-              weekDays.push(null);
-            } else {
-              const dateStr = `${state.viewYear}-${String(state.viewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-              weekDays.push({ day, dateStr, col });
-            }
-          }
-
-          const firstValid = weekDays.find(Boolean);
-          const lastValid = [...weekDays].reverse().find(Boolean);
-          const weekStartStr = firstValid.dateStr;
-          const weekEndStr = lastValid.dateStr;
-
-          const weekEvents = monthEvents.filter((ev) => ev.start <= weekEndStr && ev.end >= weekStartStr);
-          const lanes = [];
-          const placedSegments = [];
-
-          // 각 날짜(YYYY-MM-DD) 기준으로 해당 날에 걸치는 일정들의 순서(0, 1, 2...)를 계산해 색상을 지정
-          const getDayColorPalette = (ev, segStartStr, segEndStr) => {
-            const dayColorIndices = [];
-            const [sy, sm, sd] = segStartStr.split('-').map(Number);
-            const [ey, em, ed] = segEndStr.split('-').map(Number);
-            const cur = new Date(sy, sm - 1, sd);
-            const endDt = new Date(ey, em - 1, ed);
-
-            while (cur <= endDt) {
-              const ds = toDateStr(cur);
-              const dayList = monthEvents.filter((item) => item.start <= ds && ds <= item.end);
-              const idxInDay = dayList.findIndex((item) => item.id === ev.id);
-              dayColorIndices.push(idxInDay >= 0 ? idxInDay : 0);
-              cur.setDate(cur.getDate() + 1);
-            }
-
-            // 세그먼트 내 가장 많이 등장하는(또는 첫째 날의) 팔레트 인덱스 선택
-            const counts = new Map();
-            dayColorIndices.forEach((idx) => counts.set(idx, (counts.get(idx) || 0) + 1));
-            let bestIdx = dayColorIndices[0] ?? 0;
-            let bestCount = -1;
-            counts.forEach((cnt, idx) => {
-              if (cnt > bestCount) {
-                bestCount = cnt;
-                bestIdx = idx;
-              }
-            });
-            return EVENT_PALETTES[bestIdx % EVENT_PALETTES.length];
-          };
-
-          weekEvents.forEach((ev) => {
-            const segStartStr = ev.start > weekStartStr ? ev.start : weekStartStr;
-            const segEndStr = ev.end < weekEndStr ? ev.end : weekEndStr;
-            const startCol = weekDays.findIndex((d) => d && d.dateStr === segStartStr);
-            const endCol = weekDays.findIndex((d) => d && d.dateStr === segEndStr);
-            if (startCol === -1 || endCol === -1) return;
-
-            let laneIdx = lanes.findIndex((laneEndCol) => laneEndCol < startCol);
-            if (laneIdx === -1) {
-              laneIdx = lanes.length;
-              lanes.push(endCol);
-            } else {
-              lanes[laneIdx] = endCol;
-            }
-
-            placedSegments.push({
-              ev,
-              startCol,
-              endCol,
-              laneIdx,
-              paletteClass: getDayColorPalette(ev, segStartStr, segEndStr),
-              isStart: ev.start >= weekStartStr && ev.start <= weekEndStr,
-              isEnd: ev.end >= weekStartStr && ev.end <= weekEndStr,
-            });
+        if (upcomingEvents.length === 0) {
+          calEl.appendChild(createAlertRow('7일 이내 예정된 일정이 없습니다.', '정상', 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'));
+        } else {
+          upcomingEvents.slice(0, 5).forEach((ev) => {
+            const isToday = ev.diffStart <= 0 && ev.diffEnd >= 0;
+            const badge = isToday ? '오늘/진행중' : `D-${ev.diffStart}`;
+            const cls = isToday
+              ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'
+              : 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200';
+            calEl.appendChild(createAlertRow(`${ev.title} (${ev.start})`, badge, cls));
           });
+        }
 
-          const laneCount = lanes.length;
-          const barHeight = 28;
-          const barGap = 6;
-          const barRowStep = barHeight + barGap;
-          const barReserveHeight = laneCount * barRowStep;
+        // 2. 할 일: 미완료/기한 지난 할 일만 표시 (안전 KPI는 별도 카드에서 처리)
+        const pendingTodos = state.todos.filter((t) => !t.done);
+        pendingTodos.slice(0, 5).forEach((td) => {
+          const diff = parseDateDiffDays(td.date || todayStr);
+          const isOverdue = diff < 0;
+          const badge = isOverdue ? `지연 ${Math.abs(diff)}일` : diff === 0 ? '오늘' : `D-${diff}`;
+          const cls = isOverdue
+            ? 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'
+            : 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/60 dark:text-indigo-200';
+          todoEl.appendChild(createAlertRow(td.text, badge, cls));
+        });
 
-          // 주 단위 래퍼: 셀(grid-cols-7)과 연속 바 오버레이를 동일 좌표계로 겹침
-          const weekRow = document.createElement('div');
-          weekRow.className = 'relative overflow-x-hidden';
+        if (todoEl.children.length === 0) {
+          todoEl.appendChild(createAlertRow('미완료 할 일이 없습니다.', '완료', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'));
+        }
 
-          const weekWrapper = document.createElement('div');
-          weekWrapper.className = 'grid grid-cols-7 gap-2';
-
-          for (let col = 0; col < 7; col++) {
-            const info = weekDays[col];
-            if (!info) {
-              const slotIdx = weekStartIdx + col;
-              const prevDate = new Date(state.viewYear, state.viewMonth, slotIdx - firstDay + 1);
-              const prevDateStr = toDateStr(prevDate);
-              const prevDow = prevDate.getDay();
-              const prevHoliday = getHolidayName(prevDateStr);
-              const prevIsRed = prevDow === 0 || Boolean(prevHoliday);
-              const prevIsBlue = !prevIsRed && prevDow === 6;
-
-              const pad = document.createElement('button');
-              pad.type = 'button';
-              pad.className = 'min-h-[120px] sm:min-h-[144px] lg:min-h-[160px] rounded-xl p-2 text-left flex flex-col justify-between border border-slate-100/70 dark:border-zinc-800/60 bg-slate-50/70 dark:bg-zinc-900/40 opacity-65 hover:opacity-95 transition cursor-pointer';
-
-              const padTop = document.createElement('div');
-              padTop.className = 'flex items-center justify-between gap-1 min-w-0';
-
-              const padNum = document.createElement('span');
-              padNum.className = prevIsRed
-                ? 'text-xs font-semibold text-rose-400 dark:text-rose-500'
-                : prevIsBlue
-                  ? 'text-xs font-semibold text-blue-400 dark:text-blue-500'
-                  : 'text-xs font-medium text-slate-400 dark:text-zinc-500';
-              padNum.textContent = `${prevDate.getMonth() + 1}/${prevDate.getDate()}`;
-              padTop.appendChild(padNum);
-
-              if (prevHoliday) {
-                const padHoliday = document.createElement('span');
-                padHoliday.className = 'text-[10px] font-medium text-rose-400 dark:text-rose-500 truncate';
-                padHoliday.textContent = prevHoliday;
-                padTop.appendChild(padHoliday);
-              }
-              pad.appendChild(padTop);
-
-              pad.addEventListener('click', () => {
-                state.viewYear = prevDate.getFullYear();
-                state.viewMonth = prevDate.getMonth();
-                state.selectedDate = prevDateStr;
-                renderCalendar();
-                openDateModal(prevDateStr);
-              });
-
-              weekWrapper.appendChild(pad);
-              continue;
-            }
-
-            const { day, dateStr } = info;
-            const dow = new Date(state.viewYear, state.viewMonth, day).getDay();
-            const holidayName = getHolidayName(dateStr);
-            const isRed = dow === 0 || Boolean(holidayName);
-            const isBlue = !isRed && dow === 6;
-            const isSelected = dateStr === state.selectedDate;
-            const isToday = dateStr === todayStr;
-
-            const dayEvents = monthEvents.filter((ev) => ev.start <= dateStr && dateStr <= ev.end);
-            const dayTodos = state.todos.filter((td) => (td.date || todayStr) === dateStr);
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            const densityClass =
-              dayEvents.length >= 4
-                ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900'
-                : dayEvents.length >= 2
-                  ? 'bg-indigo-50/50 dark:bg-indigo-950/25 border-indigo-200/80 dark:border-indigo-900/70'
-                  : 'bg-white dark:bg-zinc-900 border-slate-100 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800/60';
-
-            btn.className = [
-              'min-h-[120px] sm:min-h-[144px] lg:min-h-[160px] rounded-xl p-2 text-left flex flex-col justify-between border transition cursor-pointer',
-              densityClass,
-            ].join(' ');
-
-            const topRow = document.createElement('div');
-            topRow.className = 'flex items-center justify-between gap-1 min-w-0';
-
-            const dayNum = document.createElement('span');
-            dayNum.className = isToday
-              ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold shrink-0'
-              : isRed
-                ? 'text-xs font-bold text-rose-600 dark:text-rose-400'
-                : isBlue
-                  ? 'text-xs font-bold text-blue-600 dark:text-blue-400'
-                  : 'text-xs font-semibold text-slate-900 dark:text-zinc-100';
-            dayNum.textContent = String(day);
-            topRow.appendChild(dayNum);
-
-            if (holidayName) {
-              const hLabel = document.createElement('span');
-              hLabel.className = 'text-[10px] font-semibold text-rose-600 dark:text-rose-400 truncate';
-              hLabel.textContent = holidayName;
-              topRow.appendChild(hLabel);
-            }
-            btn.appendChild(topRow);
-
-            const barSpacer = document.createElement('div');
-            barSpacer.style.height = `${barReserveHeight}px`;
-            barSpacer.className = 'w-full shrink-0 my-1';
-            btn.appendChild(barSpacer);
-
-            const todoWrap = document.createElement('div');
-            todoWrap.className = 'space-y-0.5';
-            dayTodos.forEach((td) => {
-              const tdItem = document.createElement('div');
-              tdItem.className = td.done
-                ? 'text-[11px] line-through text-slate-500 dark:text-zinc-400 px-1 truncate'
-                : 'text-[11px] font-medium text-emerald-900 dark:text-emerald-200 px-1 truncate';
-              tdItem.textContent = `• ${td.text}`;
-              todoWrap.appendChild(tdItem);
-            });
-            btn.appendChild(todoWrap);
-
-            btn.addEventListener('click', () => {
-              state.selectedDate = dateStr;
-              renderCalendar();
-              openDateModal(dateStr);
-            });
-
-            weekWrapper.appendChild(btn);
+        // 3. 안전 KPI: 임박/미달성 항목
+        let kpiAlertCount = 0;
+        state.safetyKpi.forEach((kpi) => {
+          const info = getKpiAlertInfo(kpi);
+          if (info.isImminent) {
+            kpiAlertCount += 1;
+            kpiEl.appendChild(
+              createAlertRow(
+                `${kpi.name} (${kpi.actual}/${kpi.planLabel})`,
+                info.statusText,
+                'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-200'
+              )
+            );
           }
+        });
 
-          weekRow.appendChild(weekWrapper);
+        if (kpiEl.children.length === 0) {
+          kpiEl.appendChild(createAlertRow('임박한 안전 KPI가 없습니다.', '정상', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'));
+        }
 
-          // 주 행 내부 CSS Grid 오버레이로 연속 바 배치(미리보기/리사이즈에서도 오차 없음)
-          if (placedSegments.length > 0) {
-            const barGrid = document.createElement('div');
-            barGrid.style.gridAutoRows = `${barHeight}px`;
-            barGrid.className = 'pointer-events-none absolute inset-x-0 top-10 grid grid-cols-7 gap-x-2 gap-y-1.5 px-2';
+        // 4. Mail: 연결 상태 / 미확인 메일 / 요약 항목
+        const unreadMsgs = (state.gmail.messages || []).filter((m) => m.unread);
+        if (!state.gmail.accessToken) {
+          mailEl.appendChild(createAlertRow('Gmail이 아직 연결되지 않았습니다.', '미연결', 'bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300'));
+        } else if (unreadMsgs.length === 0) {
+          mailEl.appendChild(createAlertRow('확인하지 않은 메일이 없습니다.', '정상', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200'));
+        } else {
+          unreadMsgs.slice(0, 4).forEach((m) => {
+            mailEl.appendChild(createAlertRow(`${m.subject} (${m.from})`, '안읽음', 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200'));
+          });
+        }
 
-            placedSegments.forEach((seg) => {
-              const paletteClass = seg.paletteClass || EVENT_PALETTES[0];
-              const isDone = Boolean(seg.ev.done);
-
-              const bar = document.createElement('div');
-              bar.style.gridColumn = `${seg.startCol + 1} / ${seg.endCol + 2}`;
-              bar.style.gridRow = String(seg.laneIdx + 1);
-              bar.className = [
-                'pointer-events-auto h-[28px] px-2 text-[11px] font-semibold border flex items-center gap-1.5 cursor-pointer overflow-hidden',
-                paletteClass,
-                seg.isStart ? 'rounded-l-md' : 'rounded-l-none border-l-0',
-                seg.isEnd ? 'rounded-r-md' : 'rounded-r-none border-r-0',
-                isDone ? 'opacity-60 line-through' : '',
-              ].join(' ');
-
-              if (seg.isStart) {
-                const checkInput = document.createElement('input');
-                checkInput.type = 'checkbox';
-                checkInput.checked = isDone;
-                checkInput.setAttribute('aria-label', `${seg.ev.title} 완료 여부`);
-                checkInput.className = 'w-3 h-3 rounded border-current accent-indigo-600 shrink-0 cursor-pointer';
-                checkInput.addEventListener('click', (e) => e.stopPropagation());
-                checkInput.addEventListener('change', (e) => {
-                  e.stopPropagation();
-                  const target = state.events.find((item) => item.id === seg.ev.id);
-                  if (target) {
-                    target.done = e.target.checked;
-                    saveJson(STORAGE_KEYS.events, state.events);
-                    renderCalendar();
-                    renderEvents();
-                  }
-                });
-
-                const barText = document.createElement('span');
-                barText.className = 'truncate';
-                barText.textContent = seg.ev.time ? `${seg.ev.time} ${seg.ev.title}` : seg.ev.title;
-
-                bar.append(checkInput, barText);
-              }
-
-              bar.addEventListener('click', (e) => {
-                e.stopPropagation();
-                state.selectedDate = seg.ev.start;
-                renderCalendar();
-                openDateModal(seg.ev.start);
-              });
-
-              barGrid.appendChild(bar);
-            });
-
-            weekRow.appendChild(barGrid);
-          }
-
-          gridEl.appendChild(weekRow);
+        if (summaryEl) {
+          const totalAlerts = upcomingEvents.length + pendingTodos.length + kpiAlertCount + unreadMsgs.length;
+          summaryEl.textContent = totalAlerts > 0 ? `알림 ${totalAlerts}건` : '특이 알림 없음';
         }
       }
 
       function openDateModal(dateStr) {
+        state.selectedDate = dateStr;
         const modal = document.getElementById('date-modal');
         const titleEl = document.getElementById('modal-date-title');
         const holidayEl = document.getElementById('modal-holiday-label');
         const startInput = document.getElementById('event-start-date');
         const endInput = document.getElementById('event-end-date');
         if (!modal) return;
+
         if (titleEl) titleEl.textContent = dateStr;
         if (holidayEl) holidayEl.textContent = getHolidayName(dateStr);
         if (startInput) startInput.value = dateStr;
         if (endInput) endInput.value = dateStr;
+
         renderEvents();
         renderModalTodos();
         modal.classList.remove('hidden');
       }
 
       function closeDateModal() {
-        document.getElementById('date-modal')?.classList.add('hidden');
+        const modal = document.getElementById('date-modal');
+        if (modal) modal.classList.add('hidden');
       }
 
       function renderEvents() {
@@ -729,11 +753,231 @@
             state.events = state.events.filter((item) => item.id !== ev.id);
             saveJson(STORAGE_KEYS.events, state.events);
             renderCalendar();
-            renderEvents();
+            renderTodos();
+            renderModalTodos();
+            renderDashboardAlerts();
           });
-
           li.append(textWrap, delBtn);
           listEl.appendChild(li);
+        });
+      }
+
+      function renderCalendar() {
+        const titleEl = document.getElementById('calendar-title');
+        const gridEl = document.getElementById('calendar-grid');
+        if (!gridEl) return;
+
+        const year = state.viewYear;
+        const month = state.viewMonth;
+        if (titleEl) titleEl.textContent = `${year}년 ${month + 1}월`;
+
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startOffset = firstDay.getDay();
+        const totalDays = lastDay.getDate();
+
+        const cells = [];
+        const prevMonthLast = new Date(year, month, 0);
+        for (let i = startOffset - 1; i >= 0; i--) {
+          const d = new Date(year, month - 1, prevMonthLast.getDate() - i);
+          cells.push({ dateStr: toDateStr(d), day: d.getDate(), inMonth: false });
+        }
+        for (let day = 1; day <= totalDays; day++) {
+          const d = new Date(year, month, day);
+          cells.push({ dateStr: toDateStr(d), day, inMonth: true });
+        }
+        const trailing = (7 - (cells.length % 7)) % 7;
+        for (let i = 1; i <= trailing; i++) {
+          const d = new Date(year, month + 1, i);
+          cells.push({ dateStr: toDateStr(d), day: d.getDate(), inMonth: false });
+        }
+
+        const palette = [
+          'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/70 dark:text-indigo-100 border-indigo-300 dark:border-indigo-700',
+          'bg-emerald-100 text-emerald-900 dark:bg-emerald-900/70 dark:text-emerald-100 border-emerald-300 dark:border-emerald-700',
+          'bg-amber-100 text-amber-900 dark:bg-amber-900/70 dark:text-amber-100 border-amber-300 dark:border-amber-700',
+          'bg-rose-100 text-rose-900 dark:bg-rose-900/70 dark:text-rose-100 border-rose-300 dark:border-rose-700',
+          'bg-sky-100 text-sky-900 dark:bg-sky-900/70 dark:text-sky-100 border-sky-300 dark:border-sky-700',
+        ];
+
+        gridEl.innerHTML = '';
+
+        for (let w = 0; w < cells.length; w += 7) {
+          const weekCells = cells.slice(w, w + 7);
+          const weekStartStr = weekCells[0].dateStr;
+          const weekEndStr = weekCells[6].dateStr;
+
+          const weekEvents = state.events
+            .map((ev) => {
+              const start = ev.startDate || ev.date;
+              const end = ev.endDate || start;
+              return { ev, start, end };
+            })
+            .filter(({ start, end }) => start <= weekEndStr && end >= weekStartStr)
+            .sort((a, b) => (a.start === b.start ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)));
+
+          const lanes = [];
+          weekEvents.forEach((item) => {
+            let placed = false;
+            for (const lane of lanes) {
+              const last = lane[lane.length - 1];
+              if (last.end < item.start) {
+                lane.push(item);
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) lanes.push([item]);
+          });
+
+          const weekWrapper = document.createElement('div');
+          weekWrapper.className = 'relative rounded-xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden bg-white dark:bg-zinc-900';
+
+          const dayRow = document.createElement('div');
+          dayRow.className = 'grid grid-cols-7 divide-x divide-slate-100 dark:divide-zinc-800';
+
+          const barTopOffset = 34;
+          const barHeight = 28;
+          const barGap = 4;
+          const minDayHeight = Math.max(104, barTopOffset + lanes.length * (barHeight + barGap) + 28);
+
+          weekCells.forEach((cell, colIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.minHeight = `${minDayHeight}px`;
+            const isToday = cell.dateStr === todayStr;
+            const holiday = getHolidayName(cell.dateStr);
+            const isSunday = colIdx === 0 || Boolean(holiday);
+            const isSaturday = colIdx === 6;
+
+            btn.className = [
+              'w-full p-2 text-left flex flex-col justify-between transition-colors cursor-pointer relative',
+              cell.inMonth ? 'bg-white dark:bg-zinc-900 hover:bg-slate-50 dark:hover:bg-zinc-800/50' : 'bg-slate-50/70 dark:bg-zinc-950/50 text-slate-400 dark:text-zinc-600',
+              isToday ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : '',
+            ].join(' ');
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-1 w-full';
+
+            const numSpan = document.createElement('span');
+            numSpan.className = [
+              'text-xs font-bold inline-flex items-center justify-center w-6 h-6 rounded-full',
+              isToday ? 'bg-indigo-600 text-white' : '',
+              !isToday && isSunday ? 'text-rose-600 dark:text-rose-400' : '',
+              !isToday && isSaturday ? 'text-blue-600 dark:text-blue-400' : '',
+            ].join(' ');
+            numSpan.textContent = String(cell.day);
+
+            topRow.appendChild(numSpan);
+            if (holiday) {
+              const hSpan = document.createElement('span');
+              hSpan.className = 'text-[10px] font-semibold text-rose-500 truncate';
+              hSpan.textContent = holiday;
+              topRow.appendChild(hSpan);
+            }
+            btn.appendChild(topRow);
+
+            const dayTodos = state.todos.filter((t) => (t.date || todayStr) === cell.dateStr);
+            if (dayTodos.length > 0) {
+              const todoBadge = document.createElement('div');
+              todoBadge.className = 'mt-auto pt-1 text-[10px] font-medium text-emerald-700 dark:text-emerald-300 truncate';
+              const doneCnt = dayTodos.filter((t) => t.done).length;
+              todoBadge.textContent = `할 일 ${doneCnt}/${dayTodos.length}`;
+              btn.appendChild(todoBadge);
+            }
+
+            btn.addEventListener('click', () => {
+              state.selectedDate = cell.dateStr;
+              openDateModal(cell.dateStr);
+            });
+            dayRow.appendChild(btn);
+          });
+
+          weekWrapper.appendChild(dayRow);
+
+          const barOverlay = document.createElement('div');
+          barOverlay.className = 'pointer-events-none absolute inset-x-0 top-0 grid grid-cols-7';
+          barOverlay.style.paddingTop = `${barTopOffset}px`;
+
+          lanes.forEach((lane, laneIdx) => {
+            lane.forEach(({ ev, start, end }) => {
+              const segStart = start < weekStartStr ? weekStartStr : start;
+              const segEnd = end > weekEndStr ? weekEndStr : end;
+              const startIdx = weekCells.findIndex((c) => c.dateStr === segStart);
+              const endIdx = weekCells.findIndex((c) => c.dateStr === segEnd);
+              if (startIdx === -1 || endIdx === -1) return;
+
+              const dayEventsOnStart = state.events.filter((item) => {
+                const s = item.startDate || item.date;
+                const e = item.endDate || s;
+                return s <= segStart && segStart <= e;
+              });
+              const colorIdx = Math.max(0, dayEventsOnStart.findIndex((item) => item.id === ev.id)) % palette.length;
+
+              const isFirstSegment = start >= weekStartStr;
+              const isLastSegment = end <= weekEndStr;
+
+              const bar = document.createElement('div');
+              bar.style.gridColumn = `${startIdx + 1} / ${endIdx + 2}`;
+              bar.style.gridRow = String(laneIdx + 1);
+              bar.style.height = `${barHeight}px`;
+              bar.style.marginBottom = `${barGap}px`;
+
+              bar.className = [
+                'pointer-events-auto mx-0.5 px-2 border flex items-center gap-1.5 text-[11px] font-semibold truncate shadow-2xs cursor-pointer',
+                palette[colorIdx],
+                isFirstSegment ? 'rounded-l-lg' : 'rounded-l-none border-l-0',
+                isLastSegment ? 'rounded-r-lg' : 'rounded-r-none border-r-0',
+                ev.done ? 'opacity-60 line-through' : '',
+              ].join(' ');
+
+              if (isFirstSegment) {
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = Boolean(ev.done);
+                cb.className = 'rounded border-slate-400 shrink-0 cursor-pointer';
+                cb.addEventListener('click', (e) => e.stopPropagation());
+                cb.addEventListener('change', (e) => {
+                  ev.done = e.target.checked;
+                  saveJson(STORAGE_KEYS.events, state.events);
+                  renderCalendar();
+                  renderDashboardAlerts();
+                });
+                bar.appendChild(cb);
+
+                const label = document.createElement('span');
+                label.className = 'truncate';
+                label.textContent = ev.time ? `${ev.time} ${ev.title}` : ev.title;
+                bar.appendChild(label);
+              }
+
+              bar.addEventListener('click', () => {
+                state.selectedDate = segStart;
+                openDateModal(segStart);
+              });
+
+              barOverlay.appendChild(bar);
+            });
+          });
+
+          weekWrapper.appendChild(barOverlay);
+          gridEl.appendChild(weekWrapper);
+        }
+      }
+
+      function setMailSubTab(subTab) {
+        state.mailSubTab = subTab;
+        localStorage.setItem('dash_mail_subtab_v1', subTab);
+
+        document.querySelectorAll('.mail-subtab-btn').forEach((btn) => {
+          const active = btn.dataset.mailSubtab === subTab;
+          btn.className = active
+            ? 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-zinc-900 text-indigo-600 dark:text-indigo-400 shadow-sm cursor-pointer'
+            : 'mail-subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white cursor-pointer';
+        });
+
+        document.querySelectorAll('.mail-subpanel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `mail-subpanel-${subTab}`);
         });
       }
 
@@ -843,23 +1087,29 @@
           return;
         }
 
+        const autoResize = (el) => {
+          el.style.height = 'auto';
+          el.style.height = `${Math.max(el.scrollHeight, 24)}px`;
+        };
+
         state.routines.forEach((routine, idx) => {
           const row = document.createElement('div');
-          row.className = 'flex items-center gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-2';
+          row.className = 'flex items-start gap-2 rounded-xl border border-slate-100 dark:border-zinc-800 px-3 py-1.5';
 
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.value = routine;
-          input.placeholder = '기본업무 입력';
-          input.className = 'flex-1 min-w-0 bg-transparent text-xs outline-none';
-          input.addEventListener('input', (e) => {
+          const textarea = document.createElement('textarea');
+          textarea.rows = 1;
+          textarea.value = routine;
+          textarea.placeholder = '기본업무 입력 (줄바꿈으로 여러 개 가능)';
+          textarea.className = 'flex-1 min-w-0 bg-transparent text-xs leading-5 outline-none resize-none overflow-hidden';
+          textarea.addEventListener('input', (e) => {
             state.routines[idx] = e.target.value;
             saveJson(STORAGE_KEYS.routines, state.routines);
+            autoResize(e.target);
           });
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
-          delBtn.className = 'text-slate-400 hover:text-rose-500 text-xs font-semibold shrink-0 cursor-pointer';
+          delBtn.className = 'text-slate-400 hover:text-rose-500 text-xs font-semibold shrink-0 cursor-pointer pt-0.5';
           delBtn.textContent = '삭제';
           delBtn.addEventListener('click', () => {
             state.routines.splice(idx, 1);
@@ -867,8 +1117,9 @@
             renderRoutines();
           });
 
-          row.append(input, delBtn);
+          row.append(textarea, delBtn);
           listEl.appendChild(row);
+          requestAnimationFrame(() => autoResize(textarea));
         });
       }
 
@@ -1351,6 +1602,10 @@
         btn.addEventListener('click', () => setMailSubTab(btn.dataset.mailSubtab));
       });
 
+      document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.jumpTab));
+      });
+
       document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
         const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
         applyTheme(next);
@@ -1433,12 +1688,15 @@
         state.routines.push('');
         saveJson(STORAGE_KEYS.routines, state.routines);
         renderRoutines();
-        const inputs = document.querySelectorAll('#routine-todo-list input[type="text"]');
-        inputs[inputs.length - 1]?.focus();
+        const areas = document.querySelectorAll('#routine-todo-list textarea');
+        areas[areas.length - 1]?.focus();
       });
 
       document.getElementById('apply-routine-todos-btn')?.addEventListener('click', () => {
-        const valid = state.routines.map((r) => r.trim()).filter(Boolean);
+        const valid = state.routines
+          .flatMap((r) => String(r || '').split(/\r?\n/))
+          .map((line) => line.trim())
+          .filter(Boolean);
         if (valid.length === 0) {
           showToast('반영할 기본업무가 없습니다.');
           return;
@@ -1532,11 +1790,13 @@
       applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
       setActiveTab(state.activeTab);
       setMailSubTab(state.mailSubTab);
+      renderSafetyKpiDashboard();
       renderCalendar();
       renderEvents();
       renderRoutines();
       renderTodos();
       renderMailSummaries();
+      renderDashboardAlerts();
     })();
   </script>
 </body>
